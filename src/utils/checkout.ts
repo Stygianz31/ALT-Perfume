@@ -1,3 +1,4 @@
+import { SINGLE_DELIVERY_FEE } from '../constants'
 export type DeliveryMethod = 'store-pickup' | 'home-delivery'
 export type PaymentMethod = 'cash-on-delivery' | 'e-wallet' | 'digital-payment'
 
@@ -22,7 +23,7 @@ export function calculateDeliveryFee(method: DeliveryMethod, totalQuantity: numb
     throw new RangeError('Total quantity must be a non-negative safe integer.')
   }
   if (method === 'store-pickup') return 0
-  if (method === 'home-delivery') return totalQuantity === 1 ? 10 : 0
+  if (method === 'home-delivery') return totalQuantity === 1 ? SINGLE_DELIVERY_FEE : 0
   throw new TypeError('Unsupported delivery method.')
 }
 

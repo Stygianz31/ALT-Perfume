@@ -1,0 +1,16 @@
+:root {
+  --pink-bg: #FBF6F5;
+  --pink-secondary: #F2E3E2;
+  --dusty: #EAD5D3;
+  --card: #F5E8E6;
+  --nav-bg: #FCF8F7;
+  --border: #DFCFCD;
+  --ink: #171514;
+  --muted: #766B68;
+  --white: #FFFFFF;
+  font-family: "DM Sans", Arial, sans-serif;
+  color: var(--ink);
+  background: var(--pink-bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}

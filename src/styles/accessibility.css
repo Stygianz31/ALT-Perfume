@@ -1,0 +1,8 @@
+
+:root { --muted:#695e5b; }
+:is(button,a,input,textarea,select):focus-visible { outline: 2px solid #834952!important; outline-offset: 3px; }
+.search-box:focus-within,.admin-search:focus-within { box-shadow: 0 0 0 2px #834952; }
+@media(max-width:620px){
+  .admin-notification-panel { position:fixed; top:15vh; left:16px; right:16px; width:auto; max-height:70vh; overflow:auto }
+}
+

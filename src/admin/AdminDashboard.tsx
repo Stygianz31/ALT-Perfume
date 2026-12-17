@@ -1,32 +1,16 @@
+import { ORDER_STATUSES, LOW_STOCK } from '../constants'
 import { useAdminAccess } from '../hooks/useAdminAccess'
 import { allRows } from '../utils/paginate'
-
 import { useCallback, useRef, useEffect, useMemo, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
-import {
-  Activity,
-  ArrowRight,
-  Ban,
-  Clock,
-  LayoutGrid,
-  List,
-  LogOut,
-  Minus,
-  Package,
-  Plus,
-  RefreshCw,
-  Search,
-  ShieldCheck,
-  ShoppingBag,
-  Truck,
-  Users,
-  Bell,
-  CheckCheck,
-} from 'lucide-react'
+import { Activity, ArrowRight, Ban, LogOut, Package, RefreshCw, ShieldCheck, ShoppingBag } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { supabase } from '../utils/supabase'
 import { formatPeso } from '../utils/checkout'
-
+import Notifications from './Notifications'
+import Stats from './Stats'
+import Orders from './Orders'
+import Products from './Products'
 type AdminOrder = {
   id: string
   order_reference: string
@@ -114,22 +98,14 @@ type AdminNotification = {
   created_at: string
 }
 
-const ORDER_STATUSES = [
-  'Order Placed',
-  'Confirmed',
-  'Preparing',
-  'Ready for Pickup',
-  'Out for Delivery',
-  'Completed',
-  'Cancelled',
-]
+
 
 function getStockStatus(quantity: number) {
   if (quantity <= 0) {
     return { label: 'Out of Stock', className: 'out' }
   }
 
-  if (quantity <= 5) {
+  if (quantity <= LOW_STOCK) {
     return { label: 'Low Stock', className: 'low' }
   }
 
@@ -187,7 +163,7 @@ function AccessGate(props: AdminProps) {
   return <Dashboard {...props} />
 }
 
-function Dashboard({ user, logout }: AdminProps) {
+function useDashboard({ user, logout }: AdminProps) {
   const navigate = useNavigate()
   const [adminLoading, setAdminLoading] = useState(true)
   const requests = useRef({ orders: 0, products: 0 })
@@ -1026,6 +1002,12 @@ function Dashboard({ user, logout }: AdminProps) {
     </div>
   )
 
+  return { user, adminLoading, orders, ordersLoading, products, productsLoading, stockDrafts, savingProductId, stockFeedback, loadError, search, setSearch, statusFilter, setStatusFilter, productSearch, setProductSearch, productForm, setProductForm, editingProductId, showProductForm, savingProduct, productFormError, productFormSuccess, deletingProductId, activeSection, setActiveSection, orderView, setOrderView, orderFeedback, expandedOrderId, setExpandedOrderId, notifications, setNotifications, notificationError, setNotificationError, notificationsOpen, setNotificationsOpen, notificationsLoading, refreshOrders, unreadNotificationCount, filteredOrders, filteredProducts, totalSales, customerCount, pendingOrders, updateStockDraft, adjustStockDraft, saveStock, openAddProductForm, openEditProductForm, closeProductForm, saveProduct, deleteProduct, handleLogout, renderOrderDetails, getStockStatus, getStatusClass, formatDate, ORDER_STATUSES }
+}
+export type DashboardModel = ReturnType<typeof useDashboard>
+function Dashboard(props:AdminProps) {
+ const dashboard=useDashboard(props)
+ const { user, adminLoading, loadError, activeSection, setActiveSection, refreshOrders, handleLogout }=dashboard
   if (adminLoading) return <main className="admin-loading" role="status">Loading dashboard…</main>
 
   return (
@@ -1101,115 +1083,7 @@ function Dashboard({ user, logout }: AdminProps) {
           </div>
 
           <div className="admin-topbar-actions">
-            <div className="admin-notification-wrap">
-              <button
-                type="button"
-                className="admin-notification-button"
-                onClick={() => setNotificationsOpen((open) => !open)}
-                aria-expanded={notificationsOpen} aria-label="Notifications"
-                title="Notifications"
-              >
-                <Bell size={19} />
-                {unreadNotificationCount > 0 && (
-                  <span className="admin-notification-count">
-                    {unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}
-                  </span>
-                )}
-              </button>
-
-              {notificationsOpen && (
-                <div className="admin-notification-panel">
-                  <div className="admin-notification-header">
-                    <div>
-                      <strong>Notifications</strong>
-                      <small>{unreadNotificationCount} unread</small>
-                    </div>
-
-                    <button
-                      type="button"
-                      disabled={unreadNotificationCount === 0}
-                      onClick={async () => {
-                        if (!user?.id) return
-
-                        const { error } = await supabase
-                          .from('admin_notifications')
-                          .update({ is_read: true })
-                          .eq('admin_user_id', user.id)
-                          .eq('is_read', false)
-
-                        if (error) {
-                          setNotificationError('Could not update notifications. Please retry.')
-                          return
-                        }
-
-                        setNotifications((previous) =>
-                          previous.map((item) => ({ ...item, is_read: true }))
-                        )
-                      }}
-                    >
-                      <CheckCheck size={15} />
-                      Mark all read
-                    </button>
-                  </div>
-
-                  <div className="admin-notification-list">
-                    {notificationError && <p role="alert">{notificationError}</p>}
-{notificationsLoading ? (
-                      <p className="admin-notification-empty">Loading notifications...</p>
-                    ) : notifications.length === 0 ? (
-                      <p className="admin-notification-empty">No notifications yet.</p>
-                    ) : (
-                      notifications.map((notification) => (
-                        <button
-                          type="button"
-                          key={notification.id}
-                          className={`admin-notification-item ${notification.is_read ? '' : 'unread'}`}
-                          onClick={async () => {
-                            if (!user?.id) return
-
-                            if (!notification.is_read) {
-                              const { error } = await supabase
-                                .from('admin_notifications')
-                                .update({ is_read: true })
-                                .eq('id', notification.id)
-                                .eq('admin_user_id', user.id)
-
-                              if (error) {
-                                setNotificationError('Could not update notifications. Please retry.')
-                                return
-                              }
-
-                              setNotifications((previous) =>
-                                previous.map((item) =>
-                                  item.id === notification.id
-                                    ? { ...item, is_read: true }
-                                    : item
-                                )
-                              )
-                            }
-
-                            setActiveSection('orders')
-                            setExpandedOrderId(notification.order_id)
-                            setNotificationsOpen(false)
-                            void refreshOrders()
-                          }}
-                        >
-                          <span className="admin-notification-item-title">
-                            {notification.title}
-                          </span>
-                          <span className="admin-notification-message">
-                            {notification.message}
-                          </span>
-                          <span className="admin-notification-time">
-                            {new Date(notification.created_at).toLocaleString()}
-                          </span>
-                        </button>
-                      ))
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
+            <Notifications {...dashboard} />
 
             <button
               className="admin-refresh"
@@ -1236,574 +1110,17 @@ function Dashboard({ user, logout }: AdminProps) {
 
         {/* OVERVIEW */}
         {activeSection === 'overview' && (
-          <div className="admin-stats">
-            <article className="admin-stat-card">
-              <div className="admin-stat-icon">
-                <ShoppingBag size={20} />
-              </div>
-              <p>Total Orders</p>
-              <h2>{orders.length}</h2>
-              <small>All recorded orders</small>
-            </article>
-
-            <article className="admin-stat-card">
-              <div className="admin-stat-icon">
-                <Activity size={20} />
-              </div>
-              <p>Total Sales</p>
-              <h2>{formatPeso(totalSales)}</h2>
-              <small>Excludes cancelled orders</small>
-            </article>
-
-            <article className="admin-stat-card">
-              <div className="admin-stat-icon">
-                <Users size={20} />
-              </div>
-              <p>Customers</p>
-              <h2>{customerCount}</h2>
-              <small>Unique customer accounts</small>
-            </article>
-
-            <article className="admin-stat-card">
-              <div className="admin-stat-icon">
-                <Package size={20} />
-              </div>
-              <p>Pending Orders</p>
-              <h2>{pendingOrders}</h2>
-              <small>Orders placed</small>
-            </article>
-          </div>
+          <Stats {...dashboard} />
         )}
 
         {/* ORDERS */}
         {activeSection === 'orders' && (
-          <section className="admin-orders-section">
-            <div className="admin-section-heading">
-              <div>
-                <h2>Customer Orders</h2>
-                <p>Track, update, and manage customer orders.</p>
-              </div>
-              <span>{filteredOrders.length} orders</span>
-            </div>
-
-            <div className="admin-order-filters">
-              <div className="admin-search">
-                <Search size={18} />
-                <input
-                  type="search"
-                  aria-label="Search orders" placeholder="Search order or customer..."
-                  value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                />
-              </div>
-
-              <select
-                aria-label="Order status" value={statusFilter}
-                onChange={(event) => setStatusFilter(event.target.value)}
-              >
-                <option value="All">All statuses</option>
-                {ORDER_STATUSES.map((status) => (
-                  <option key={status} value={status}>
-                    {status}
-                  </option>
-                ))}
-              </select>
-
-              <div className="admin-view-toggle">
-                <button
-                  type="button"
-                  className={orderView === 'table' ? 'active' : ''}
-                  onClick={() => setOrderView('table')}
-                  title="Table view"
-                >
-                  <List size={17} />
-                  Table
-                </button>
-
-                <button
-                  type="button"
-                  className={orderView === 'kanban' ? 'active' : ''}
-                  onClick={() => setOrderView('kanban')}
-                  title="Kanban view"
-                >
-                  <LayoutGrid size={17} />
-                  Board
-                </button>
-              </div>
-            </div>
-
-            {orderFeedback && (
-              <div className="admin-order-feedback" role="status">
-                {orderFeedback}
-              </div>
-            )}
-
-            {ordersLoading ? (
-              <div className="admin-empty">Loading orders...</div>
-            ) : filteredOrders.length === 0 ? (
-              <div className="admin-empty">No orders found.</div>
-            ) : orderView === 'table' ? (
-              <div className="admin-order-list">
-                {filteredOrders.map((order) => {
-                  const isExpanded = expandedOrderId === order.id
-
-                  return (
-                    <article className="admin-order-card" key={order.id}>
-                      <button
-                        type="button"
-                        className="admin-order-summary"
-                        onClick={() =>
-                          setExpandedOrderId(isExpanded ? null : order.id)
-                        }
-                        aria-expanded={isExpanded}
-                      >
-                        <div>
-                          <strong>{order.order_reference}</strong>
-                          <span>{order.customer_name}</span>
-                          <small>{formatDate(order.created_at)}</small>
-                        </div>
-
-                        <div className="admin-order-summary-right">
-                          <strong>{formatPeso(Number(order.total))}</strong>
-                          <span className={`admin-order-status ${getStatusClass(order.status)}`}>
-                            {order.status}
-                          </span>
-                        </div>
-                      </button>
-
-                      {isExpanded && renderOrderDetails(order)}
-                    </article>
-                  )
-                })}
-              </div>
-            ) : (
-              <div className="admin-kanban">
-                {ORDER_STATUSES.map((status) => {
-                  const statusOrders = filteredOrders.filter(
-                    (order) => order.status === status
-                  )
-
-                  return (
-                    <section className="admin-kanban-column" key={status}>
-                      <div className="admin-kanban-heading">
-                        <div>
-                          <span className={`admin-kanban-dot ${getStatusClass(status)}`} />
-                          <strong>{status}</strong>
-                        </div>
-                        <span>{statusOrders.length}</span>
-                      </div>
-
-                      {statusOrders.length === 0 ? (
-                        <p className="admin-kanban-empty">No orders</p>
-                      ) : (
-                        statusOrders.map((order) => (
-                          <article className="admin-kanban-card" key={order.id}>
-                            <strong>{order.order_reference}</strong>
-                            <span>{order.customer_name}</span>
-                            <span className="admin-kanban-date">
-                              <Clock size={13} />
-                              {new Date(order.created_at).toLocaleDateString()}
-                            </span>
-                            <strong>{formatPeso(Number(order.total))}</strong>
-
-                            <span className="admin-kanban-delivery">
-                              {order.delivery_method === 'home-delivery' ? (
-                                <Truck size={14} />
-                              ) : (
-                                <Package size={14} />
-                              )}
-                              {order.delivery_method === 'home-delivery'
-                                ? 'Home Delivery'
-                                : 'Store Pickup'}
-                            </span>
-
-                            <button
-                              type="button"
-                              className="admin-kanban-details"
-                              onClick={() =>
-                                setExpandedOrderId(
-                                  expandedOrderId === order.id ? null : order.id
-                                )
-                              }
-                            >
-                              {expandedOrderId === order.id
-                                ? 'Hide Details'
-                                : 'View Details'}
-                            </button>
-
-                            {expandedOrderId === order.id && (
-                              <div className="admin-kanban-expanded">
-                                {renderOrderDetails(order)}
-                              </div>
-                            )}
-                          </article>
-                        ))
-                      )}
-                    </section>
-                  )
-                })}
-              </div>
-            )}
-          </section>
+          <Orders {...dashboard} />
         )}
 
         {/* PRODUCTS */}
         {activeSection === 'products' && (
-          <section className="admin-orders-section">
-            <div className="admin-section-heading">
-              <div>
-                <h2>Product Catalog</h2>
-                <p>Manage products, stock, and availability.</p>
-              </div>
-
-              <div className="admin-product-heading-actions">
-                <span>{filteredProducts.length} products</span>
-
-                <button
-                  type="button"
-                  className="admin-stock-save admin-product-add-button"
-                  disabled={savingProduct} onClick={openAddProductForm}
-                >
-                  <Plus size={15} />
-                  Add Product
-                </button>
-              </div>
-            </div>
-
-
-            <div className="admin-order-filters">
-              <div className="admin-search">
-                <Search size={18} />
-                <input
-                  type="search"
-                  aria-label="Search products" placeholder="Search product or category..."
-                  value={productSearch}
-                  onChange={(event) => setProductSearch(event.target.value)}
-                />
-              </div>
-            </div>
-
-            {showProductForm && (
-              <div className="admin-product-form">
-                <div className="admin-product-form-heading">
-                  <div>
-                    <h3>
-                      {editingProductId ? 'Edit Product' : 'Add New Product'}
-                    </h3>
-                    <p>Enter the product information below.</p>
-                  </div>
-                </div>
-
-                <div className="admin-product-form-grid">
-                  <label>
-                    Product Name *
-                    <input
-                      type="text"
-                      value={productForm.name}
-                      onChange={(event) =>
-                        setProductForm((previous) => ({
-                          ...previous,
-                          name: event.target.value,
-                        }))
-                      }
-                      placeholder="Enter product name"
-                    />
-                  </label>
-
-                  <label>
-                    Category *
-                    <input
-                      type="text"
-                      value={productForm.category}
-                      onChange={(event) =>
-                        setProductForm((previous) => ({
-                          ...previous,
-                          category: event.target.value,
-                        }))
-                      }
-                      placeholder="Enter category"
-                    />
-                  </label>
-
-                  <label>
-                    Price (₱) *
-                    <input
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      value={productForm.price}
-                      onChange={(event) =>
-                        setProductForm((previous) => ({
-                          ...previous,
-                          price: event.target.value,
-                        }))
-                      }
-                      placeholder="Enter price"
-                    />
-                  </label>
-
-                  <label>
-                    Initial Stock *
-                    <input
-                      type="number"
-                      min="0"
-                      step="1"
-                      value={productForm.stock_quantity}
-                      onChange={(event) =>
-                        setProductForm((previous) => ({
-                          ...previous,
-                          stock_quantity: event.target.value,
-                        }))
-                      }
-                      placeholder="Enter stock quantity"
-                    />
-                  </label>
-
-                  <label className="admin-product-form-full">
-                    Description *
-                    <textarea
-                      value={productForm.description}
-                      onChange={(event) =>
-                        setProductForm((previous) => ({
-                          ...previous,
-                          description: event.target.value,
-                        }))
-                      }
-                      placeholder="Enter product description"
-                      rows={3}
-                    />
-                  </label>
-
-                  <label>
-                    Fragrance Notes
-                    <input
-                      type="text"
-                      value={productForm.notes}
-                      onChange={(event) =>
-                        setProductForm((previous) => ({
-                          ...previous,
-                          notes: event.target.value,
-                        }))
-                      }
-                      placeholder="e.g. Rose, Vanilla, Musk"
-                    />
-                    <small>Separate each note with a comma.</small>
-                  </label>
-
-                  <label>
-                    Tone
-                    <input
-                      type="text"
-                      value={productForm.tone}
-                      onChange={(event) =>
-                        setProductForm((previous) => ({
-                          ...previous,
-                          tone: event.target.value,
-                        }))
-                      }
-                      placeholder="e.g. rose"
-                    />
-                  </label>
-
-                  <label className="admin-product-form-full">
-                    Product Image URL
-                    <input
-                      type="url"
-                      value={productForm.image}
-                      onChange={(event) =>
-                        setProductForm((previous) => ({
-                          ...previous,
-                          image: event.target.value,
-                        }))
-                      }
-                      placeholder="https://example.com/product-image.jpg"
-                    />
-                  </label>
-
-                  <label className="admin-product-form-checkbox">
-                    <input
-                      type="checkbox"
-                      checked={productForm.is_active}
-                      onChange={(event) =>
-                        setProductForm((previous) => ({
-                          ...previous,
-                          is_active: event.target.checked,
-                        }))
-                      }
-                    />
-                    Active Product
-                  </label>
-                </div>
-
-                {productFormError && (
-                  <div className="admin-product-form-error">
-                    {productFormError}
-                  </div>
-                )}
-
-                <div className="admin-product-form-actions">
-                  <button
-                    type="button"
-                    className="admin-button"
-                    onClick={closeProductForm}
-                    disabled={savingProduct}
-                  >
-                    Cancel
-                  </button>
-
-                  <button
-                    type="button"
-                    className="admin-stock-save"
-                    onClick={() => void saveProduct()}
-                    disabled={savingProduct}
-                  >
-                    {savingProduct
-                      ? 'Saving...'
-                      : editingProductId
-                        ? 'Save Changes'
-                        : 'Add Product'}
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {!showProductForm && productFormError && <p role="alert" className="admin-product-form-error">{productFormError}</p>}
-{productFormSuccess && (
-              <div className="admin-product-form-success">
-                {productFormSuccess}
-              </div>
-            )}
-        
-            {productsLoading ? (
-              <div className="admin-empty">Loading products...</div>
-            ) : filteredProducts.length === 0 ? (
-              <div className="admin-empty">No products found.</div>
-            ) : (
-              <div className="admin-order-list admin-product-list">
-                {filteredProducts.map((product) => {
-                  const stockValue = stockDrafts[product.id] ?? '0'
-                  const currentStock = Number(stockValue || 0)
-                  const stockStatus = getStockStatus(currentStock)
-                  const isSaving = savingProductId !== null || savingProduct || deletingProductId !== null
-                  const hasChanges =
-                    stockValue !== String(product.stock_quantity ?? 0)
-                  const feedback = stockFeedback[product.id]
-
-                  return (
-                    <article
-                      className="admin-order-card admin-product-card"
-                      key={product.id}
-                    >
-                      <div className="admin-product-management">
-                        <div className="admin-product-info">
-                          {product.image ? (
-                            <img
-                              loading="lazy" width="80" height="80" src={product.image} onError={e => { e.currentTarget.src = "/alt.svg" }}
-                              alt={product.name}
-                              className="admin-product-image"
-                            />
-                          ) : (
-                            <div className="admin-product-image admin-product-image-placeholder">
-                              <Package size={24} />
-                            </div>
-                          )}
-
-                          <div className="admin-product-details">
-                            <strong>{product.name}</strong>
-                            <span>{product.category}</span>
-                            <span className="admin-product-price">
-                              {formatPeso(Number(product.price))}
-                            </span>
-                            <span className={`admin-product-active ${product.is_active ? 'active' : 'inactive'}`}>
-                              {product.is_active ? 'Active Product' : 'Inactive Product'}
-                            </span>
-                          </div>
-                        </div>
-
-                          <div className="admin-product-actions">
-                            <button
-                              type="button"
-                              className="admin-button"
-                              disabled={isSaving} onClick={() => openEditProductForm(product)}
-                            >
-                              Edit
-                            </button>
-
-                            <button
-                              type="button"
-                              className="admin-button admin-product-delete-button"
-                              onClick={() => void deleteProduct(product)}
-                              disabled={isSaving}
-                            >
-                              {deletingProductId === product.id ? 'Deleting...' : 'Delete'}
-                            </button>
-                          </div>
-
-                        <div className="admin-stock-management">
-                          <div className="admin-stock-heading">
-                            <span>Available Stock</span>
-                            <span className={`admin-stock-status ${stockStatus.className}`}>
-                              {stockStatus.label}
-                            </span>
-                          </div>
-
-                          <div className="admin-stock-controls">
-                            <button
-                              type="button"
-                              className="admin-stock-adjust"
-                              onClick={() => adjustStockDraft(product.id, -1)}
-                              disabled={isSaving || currentStock <= 0}
-                              aria-label={`Decrease ${product.name} stock`}
-                            >
-                              <Minus size={16} />
-                            </button>
-
-                            <input
-                              type="number"
-                              min="0"
-                              step="1"
-                              inputMode="numeric"
-                              aria-label={`${product.name} stock quantity`}
-                              value={stockValue}
-                              onChange={(event) =>
-                                updateStockDraft(product.id, event.target.value)
-                              }
-                              disabled={isSaving}
-                            />
-
-                            <button
-                              type="button"
-                              className="admin-stock-adjust"
-                              onClick={() => adjustStockDraft(product.id, 1)}
-                              disabled={isSaving}
-                              aria-label={`Increase ${product.name} stock`}
-                            >
-                              <Plus size={16} />
-                            </button>
-                          </div>
-
-                          <button
-                            type="button"
-                            className="admin-stock-save"
-                            onClick={() => void saveStock(product)}
-                            disabled={isSaving || !hasChanges}
-                          >
-                            {isSaving ? 'Saving...' : 'Save Stock'}
-                          </button>
-
-                          {feedback && (
-                            <p className={`admin-stock-feedback ${feedback.type}`}>
-                              {feedback.message}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </article>
-                  )
-                })}
-              </div>
-            )}
-          </section>
+          <Products {...dashboard} />
         )}
       </section>
     </main>

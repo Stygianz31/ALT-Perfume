@@ -1,3 +1,4 @@
+import { notify } from '../utils/notify'
 import { CartContext } from '../hooks/useCart'
 
 import {
@@ -70,16 +71,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
     const latestProduct = products.find(
       (item) => item.id === product.id
     )
-    if (!latestProduct) return
+    if (!latestProduct) return notify('This fragrance is no longer available.',true)
 
     const availableStock = latestProduct.stock_quantity ?? 0
 
     if (!Number.isFinite(latestProduct.price) ||
         latestProduct.price < 0 ||
         availableStock <= 0) {
-      return
+      return notify('This fragrance is unavailable.',true)
     }
 
+    if ((items.find(item => item.id === product.id)?.quantity ?? 0) >= availableStock) {
+      notify('You already have all available units in your cart.',true)
+      return
+    }
+    notify(product.name + ' added to your cart')
     setItems((current) => {
       const existing = current.find((item) => item.id === product.id)
 

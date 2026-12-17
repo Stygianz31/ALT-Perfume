@@ -5,3 +5,7 @@
 - Rechecked inventory and prices before checkout, corrected phone validation and guarded uncertain submissions.
 - Protected competing stock edits, improved history refresh and fixed product QR destinations.
 - Database policies, transactions and exactly-once order creation still need server verification.
+
+## Phase 2
+- Split routes, shared components, admin sections, hooks, styles and order helpers.
+- Added lazy routes, a global error boundary, skeleton loading and cart feedback.
