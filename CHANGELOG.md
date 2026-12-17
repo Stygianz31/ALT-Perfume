@@ -1,5 +1,9 @@
 # ALT Perfume
 
+## New Supabase project
+- Added a transactional SQL bootstrap, starter catalog, admin promotion and read-only checks in `supabase/`.
+- Added a [setup walkthrough](supabase/README.md) and a blank environment template.
+
 ## Phase 1
 - Isolated admin data by verified account and added recovery routes.
 - Rechecked inventory and prices before checkout, corrected phone validation and guarded uncertain submissions.
