@@ -17,7 +17,8 @@ export default function ProductCard({ product }: { product: Product }) {
         className={`product-image tone-${product.tone}`}
         aria-label={`View ${product.name}`}
       >
-        <ProductPhoto product={product} />{outOfStock && <span className="sold">Sold out</span>}
+        <ProductPhoto product={product} />
+        {outOfStock && <span className="sold">Sold out</span>}
       </NavLink>
 
       <div className="product-info">
@@ -25,7 +26,15 @@ export default function ProductCard({ product }: { product: Product }) {
           <h3>{product.name}</h3>
         </NavLink>
 
-        {product.notes.length ? <div className="note-chips">{product.notes.slice(0,3).map(note=><span key={note}>{note}</span>)}</div> : <p>{product.description}</p>}
+        {product.notes.length ? (
+          <div className="note-chips">
+            {product.notes.slice(0, 3).map((note) => (
+              <span key={note}>{note}</span>
+            ))}
+          </div>
+        ) : (
+          <p>{product.description}</p>
+        )}
 
         <div className={`stock-label ${outOfStock ? 'out' : stock <= LOW_STOCK ? 'low' : 'available'}`}>
           {outOfStock

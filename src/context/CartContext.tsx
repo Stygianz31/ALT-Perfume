@@ -1,12 +1,7 @@
 import { notify } from '../utils/notify'
 import { CartContext } from '../hooks/useCart'
 
-import {
-
-  useEffect, useMemo,
-  useState,
-  type ReactNode,
-} from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Product } from '../data/products'
 import { useProducts } from '../hooks/useProducts'
 import { isRecord, readStored, writeStored } from '../utils/storage'
@@ -23,9 +18,9 @@ export type CartContextType = {
   subtotal: number
 }
 
-
 function isCartItem(value: unknown): value is CartItem {
-  return isRecord(value) &&
+  return (
+    isRecord(value) &&
     typeof value.id === 'string' &&
     typeof value.name === 'string' &&
     typeof value.description === 'string' &&
@@ -44,45 +39,48 @@ function isCartItem(value: unknown): value is CartItem {
     typeof value.quantity === 'number' &&
     Number.isSafeInteger(value.quantity) &&
     value.quantity > 0
+  )
 }
 
 function isCart(value: unknown): value is CartItem[] {
-  return Array.isArray(value) && value.every(isCartItem) && new Set(value.map(item => item.id)).size === value.length
+  return (
+    Array.isArray(value) &&
+    value.every(isCartItem) &&
+    new Set(value.map((item) => item.id)).size === value.length
+  )
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const { products, loading: productsLoading } = useProducts()
 
-  const [stored, setItems] = useState<CartItem[]>(() =>
-    readStored<CartItem[]>('alt-cart', [], isCart)
-  )
+  const [stored, setItems] = useState<CartItem[]>(() => readStored<CartItem[]>('alt-cart', [], isCart))
 
-  const items = useMemo(() => stored.map(item => {
-    if (productsLoading) return item
-    const latest = products.find(product => product.id === item.id)
-    return latest ? { ...latest, quantity: item.quantity } : { ...item, stock_quantity: 0 }
-  }), [stored, products, productsLoading])
+  const items = useMemo(
+    () =>
+      stored.map((item) => {
+        if (productsLoading) return item
+        const latest = products.find((product) => product.id === item.id)
+        return latest ? { ...latest, quantity: item.quantity } : { ...item, stock_quantity: 0 }
+      }),
+    [stored, products, productsLoading],
+  )
 
   useEffect(() => {
     writeStored('alt-cart', items)
   }, [items])
 
   const add = (product: Product) => {
-    const latestProduct = products.find(
-      (item) => item.id === product.id
-    )
-    if (!latestProduct) return notify('This fragrance is no longer available.',true)
+    const latestProduct = products.find((item) => item.id === product.id)
+    if (!latestProduct) return notify('This fragrance is no longer available.', true)
 
     const availableStock = latestProduct.stock_quantity ?? 0
 
-    if (!Number.isFinite(latestProduct.price) ||
-        latestProduct.price < 0 ||
-        availableStock <= 0) {
-      return notify('This fragrance is unavailable.',true)
+    if (!Number.isFinite(latestProduct.price) || latestProduct.price < 0 || availableStock <= 0) {
+      return notify('This fragrance is unavailable.', true)
     }
 
-    if ((items.find(item => item.id === product.id)?.quantity ?? 0) >= availableStock) {
-      notify('You already have all available units in your cart.',true)
+    if ((items.find((item) => item.id === product.id)?.quantity ?? 0) >= availableStock) {
+      notify('You already have all available units in your cart.', true)
       return
     }
     notify(product.name + ' added to your cart')
@@ -101,16 +99,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
                   ...latestProduct,
                   quantity: item.quantity + 1,
                 }
-              : item
+              : item,
           )
         : [...current, { ...latestProduct, quantity: 1 }]
     })
   }
 
   const remove = (id: string) => {
-    setItems((current) =>
-      current.filter((item) => item.id !== id)
-    )
+    setItems((current) => current.filter((item) => item.id !== id))
   }
 
   const updateQuantity = (id: string, quantity: number) => {
@@ -124,9 +120,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       return
     }
 
-    const latestProduct = products.find(
-      (product) => product.id === id
-    )
+    const latestProduct = products.find((product) => product.id === id)
     const availableStock = latestProduct?.stock_quantity ?? 0
 
     if (availableStock <= 0) return
@@ -141,29 +135,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
               ...(latestProduct ?? {}),
               quantity: safeQuantity,
             }
-          : item
-      )
+          : item,
+      ),
     )
   }
 
   const clear = () => setItems([])
 
-  const count = items.reduce(
-    (sum, item) => sum + item.quantity,
-    0
-  )
+  const count = items.reduce((sum, item) => sum + item.quantity, 0)
 
-  const subtotal = items.reduce(
-    (sum, item) => sum + Math.round(item.price * 100) * item.quantity,
-    0
-  ) / 100
+  const subtotal =
+    items.reduce((sum, item) => sum + Math.round(item.price * 100) * item.quantity, 0) / 100
 
   return (
-    <CartContext.Provider
-      value={{ items, count, add, remove, updateQuantity, clear, subtotal }}
-    >
+    <CartContext.Provider value={{ items, count, add, remove, updateQuantity, clear, subtotal }}>
       {children}
     </CartContext.Provider>
   )
 }
-

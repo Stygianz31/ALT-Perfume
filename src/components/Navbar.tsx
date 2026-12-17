@@ -23,23 +23,37 @@ export default function Navbar() {
     if (!dialog || !open) return
     dialog.showModal()
     const desktop = window.matchMedia('(min-width: 901px)')
-    const close = () => { if(desktop.matches) setOpen(false) }
-    desktop.addEventListener('change',close)
-    return () => { desktop.removeEventListener('change',close); dialog.close() }
-  },[open])
+    const close = () => {
+      if (desktop.matches) setOpen(false)
+    }
+    desktop.addEventListener('change', close)
+    return () => {
+      desktop.removeEventListener('change', close)
+      dialog.close()
+    }
+  }, [open])
   useEffect(() => {
-    const update=()=>document.documentElement.classList.toggle('scrolled',scrollY>20)
+    const update = () => document.documentElement.classList.toggle('scrolled', scrollY > 20)
     update()
-    window.addEventListener('scroll',update,{passive:true})
-    return ()=>window.removeEventListener('scroll',update)
-  },[])
-  const links = [['/', 'Home'], ['/shop', 'Shop'], ['/quiz', 'Scent Quiz'], ['/about', 'About']]
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
+  }, [])
+  const links = [
+    ['/', 'Home'],
+    ['/shop', 'Shop'],
+    ['/quiz', 'Scent Quiz'],
+    ['/about', 'About'],
+  ]
 
   useEffect(() => {
     if (!accountMenuOpen) return
 
     const handlePointerDown = (event: PointerEvent) => {
-      if (accountMenuRef.current && event.target instanceof Node && !accountMenuRef.current.contains(event.target)) {
+      if (
+        accountMenuRef.current &&
+        event.target instanceof Node &&
+        !accountMenuRef.current.contains(event.target)
+      ) {
         setAccountMenuOpen(false)
       }
     }
@@ -79,16 +93,38 @@ export default function Navbar() {
             setOpen(!open)
             closeAccountMenu()
           }}
-          aria-label="Toggle menu" aria-expanded={open} aria-controls="menu"
+          aria-label="Toggle menu"
+          aria-expanded={open}
+          aria-controls="menu"
         >
           {open ? <X /> : <Menu />}
         </button>
 
-        <dialog ref={drawer} id="menu" className="drawer" aria-label="Main menu" onCancel={()=>setOpen(false)}
-          onClick={event=>{if(event.target===drawer.current)setOpen(false)}}>
-          <div><button aria-label="Close menu" onClick={()=>setOpen(false)}><X/></button>
-          <nav>{links.map(([to,label])=><NavLink key={to} to={to} onClick={()=>setOpen(false)}>{label}</NavLink>)}</nav>
-          <NavLink to="/history" onClick={()=>setOpen(false)}>Purchase history</NavLink></div>
+        <dialog
+          ref={drawer}
+          id="menu"
+          className="drawer"
+          aria-label="Main menu"
+          onCancel={() => setOpen(false)}
+          onClick={(event) => {
+            if (event.target === drawer.current) setOpen(false)
+          }}
+        >
+          <div>
+            <button aria-label="Close menu" onClick={() => setOpen(false)}>
+              <X />
+            </button>
+            <nav>
+              {links.map(([to, label]) => (
+                <NavLink key={to} to={to} onClick={() => setOpen(false)}>
+                  {label}
+                </NavLink>
+              ))}
+            </nav>
+            <NavLink to="/history" onClick={() => setOpen(false)}>
+              Purchase history
+            </NavLink>
+          </div>
         </dialog>
         <nav className="nav-links">
           {links.map(([to, label]) => (
@@ -114,7 +150,10 @@ export default function Navbar() {
             className="account-menu"
             ref={accountMenuRef}
             onBlur={(event) => {
-              if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) {
+              if (
+                !(event.relatedTarget instanceof Node) ||
+                !event.currentTarget.contains(event.relatedTarget)
+              ) {
                 closeAccountMenu()
               }
             }}
@@ -158,24 +197,22 @@ export default function Navbar() {
                 <p role="status">Checking your session...</p>
               ) : authError ? (
                 <>
-                  <p className="form-error" role="alert">{authError}</p>
-                  <button type="button" onClick={retrySession}>Retry session</button>
+                  <p className="form-error" role="alert">
+                    {authError}
+                  </p>
+                  <button type="button" onClick={retrySession}>
+                    Retry session
+                  </button>
                 </>
               ) : user ? (
                 <>
-                  {isAdmin && (
-                    <span className="account-admin-badge">Administrator</span>
-                  )}
+                  {isAdmin && <span className="account-admin-badge">Administrator</span>}
 
                   <NavLink to="/account" onClick={closeAccountMenu}>
                     My Account
                   </NavLink>
 
-                  <NavLink
-                    to="/history"
-                    state={{ from: location.pathname }}
-                    onClick={closeAccountMenu}
-                  >
+                  <NavLink to="/history" state={{ from: location.pathname }} onClick={closeAccountMenu}>
                     Purchase History
                   </NavLink>
 
@@ -189,11 +226,7 @@ export default function Navbar() {
                     </NavLink>
                   )}
 
-                  <button
-                    className="account-dropdown__logout"
-                    type="button"
-                    onClick={handleLogout}
-                  >
+                  <button className="account-dropdown__logout" type="button" onClick={handleLogout}>
                     Log Out
                   </button>
                 </>
@@ -203,11 +236,7 @@ export default function Navbar() {
                     Log In
                   </NavLink>
 
-                  <NavLink
-                    to="/login"
-                    state={{ mode: 'register' }}
-                    onClick={closeAccountMenu}
-                  >
+                  <NavLink to="/login" state={{ mode: 'register' }} onClick={closeAccountMenu}>
                     Sign Up
                   </NavLink>
                 </>
@@ -217,7 +246,11 @@ export default function Navbar() {
 
           <NavLink className="icon-button cart-icon" to="/cart" aria-label="Shopping cart">
             <ShoppingBag />
-            {count > 0 && <span key={count} className="cart-badge">{count}</span>}
+            {count > 0 && (
+              <span key={count} className="cart-badge">
+                {count}
+              </span>
+            )}
           </NavLink>
         </div>
       </div>

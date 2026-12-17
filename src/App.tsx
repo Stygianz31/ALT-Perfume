@@ -11,7 +11,8 @@ export default function App() {
       <ProductsProvider>
         <CartProvider>
           <BrowserRouter>
-            <Toast /><AppRoutes />
+            <Toast />
+            <AppRoutes />
           </BrowserRouter>
         </CartProvider>
       </ProductsProvider>

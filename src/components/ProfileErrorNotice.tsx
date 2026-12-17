@@ -6,10 +6,14 @@ export default function ProfileErrorNotice() {
   const { profileError, retryProfile } = useAuth()
   if (!profileError || location.pathname === '/account') return null
 
-  return <div className="page">
-    <div className="form-error" role="alert">
-      <p>{profileError}</p>
-      <button className="back-button" type="button" onClick={retryProfile}>Retry profile loading</button>
+  return (
+    <div className="page">
+      <div className="form-error" role="alert">
+        <p>{profileError}</p>
+        <button className="back-button" type="button" onClick={retryProfile}>
+          Retry profile loading
+        </button>
+      </div>
     </div>
-  </div>
+  )
 }

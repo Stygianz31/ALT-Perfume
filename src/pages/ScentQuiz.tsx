@@ -3,7 +3,29 @@ import { useAuth } from '../hooks/useAuth'
 import { useCart } from '../hooks/useCart'
 import { useProducts } from '../hooks/useProducts'
 import { useMemo, useState } from 'react'
-import { ArrowLeft, ArrowRight, Banknote, BriefcaseBusiness, CalendarDays, Candy, Check, Cloud, Coffee, Coins, Flame, Flower2, Heart, Laptop, Leaf, Moon, ShoppingBag, Sparkles, TreePine, Waves, Wind } from 'lucide-react'
+import {
+  ArrowLeft,
+  ArrowRight,
+  Banknote,
+  BriefcaseBusiness,
+  CalendarDays,
+  Candy,
+  Check,
+  Cloud,
+  Coffee,
+  Coins,
+  Flame,
+  Flower2,
+  Heart,
+  Laptop,
+  Leaf,
+  Moon,
+  ShoppingBag,
+  Sparkles,
+  TreePine,
+  Waves,
+  Wind,
+} from 'lucide-react'
 import type { Product } from '../data/products'
 import { formatPeso } from '../utils/checkout'
 import { filterProductsByBudget, quizBudgetOptions } from '../utils/quizBudget'
@@ -15,9 +37,15 @@ import ProductPhoto from '../components/ProductPhoto'
 const quizQuestions = [
   { title: "What's your usual style?", options: ['Clean', 'Sweet', 'Fresh', 'Woody', 'Dark'] },
   { title: 'When do you usually wear perfume?', options: ['School', 'Work', 'Date', 'Everyday'] },
-  { title: 'Which fragrance mood do you prefer?', options: ['Light & Airy', 'Soft & Floral', 'Natural & Fresh', 'Warm & Bold'] },
+  {
+    title: 'Which fragrance mood do you prefer?',
+    options: ['Light & Airy', 'Soft & Floral', 'Natural & Fresh', 'Warm & Bold'],
+  },
   { title: 'How strong do you like your fragrance?', options: ['Subtle', 'Moderate', 'Long-lasting'] },
-  { title: 'Which setting feels most like you?', options: ['Beach', 'Garden', 'Cozy Café', 'Night Out'] },
+  {
+    title: 'Which setting feels most like you?',
+    options: ['Beach', 'Garden', 'Cozy Café', 'Night Out'],
+  },
   { title: "What's your preferred budget?", options: quizBudgetOptions },
 ]
 
@@ -50,34 +78,60 @@ const quizOptionIcons: Record<string, React.ReactNode> = {
 type QuizProgress = { answers: string[]; step: number }
 
 function isQuizProgress(value: unknown): value is QuizProgress {
-  return isRecord(value) &&
+  return (
+    isRecord(value) &&
     Array.isArray(value.answers) &&
     value.answers.every((answer) => typeof answer === 'string') &&
     typeof value.step === 'number' &&
     Number.isInteger(value.step) &&
     value.step >= 0 &&
     value.step < quizQuestions.length
+  )
 }
 
 const recommendationKeywords: Record<string, string[]> = {
   'bare-v': ['sweet', 'date', 'soft & floral', 'moderate', 'garden', '₱150–₱200'],
   eclaire: ['sweet', 'date', 'soft & floral', 'moderate', 'cozy café', '₱150–₱200'],
-  eternity: ['clean', 'fresh', 'school', 'everyday', 'light & airy', 'natural & fresh', 'subtle', 'beach', 'under ₱150'],
+  eternity: [
+    'clean',
+    'fresh',
+    'school',
+    'everyday',
+    'light & airy',
+    'natural & fresh',
+    'subtle',
+    'beach',
+    'under ₱150',
+  ],
   hboz: ['woody', 'work', 'warm & bold', 'long-lasting', 'night out', '₱200+'],
   'lc-black': ['woody', 'dark', 'work', 'warm & bold', 'long-lasting', 'night out', '₱200+'],
   'pl-sport': ['clean', 'fresh', 'school', 'everyday', 'subtle', 'beach', 'under ₱150'],
   victus: ['woody', 'dark', 'work', 'warm & bold', 'long-lasting', 'night out', '₱200+'],
   'bad-boy': ['woody', 'dark', 'work', 'warm & bold', 'long-lasting', 'night out', '₱200+'],
-  'ck-one': ['clean', 'fresh', 'school', 'everyday', 'light & airy', 'natural & fresh', 'subtle', 'beach', 'under ₱150'],
+  'ck-one': [
+    'clean',
+    'fresh',
+    'school',
+    'everyday',
+    'light & airy',
+    'natural & fresh',
+    'subtle',
+    'beach',
+    'under ₱150',
+  ],
   eros: ['woody', 'dark', 'date', 'warm & bold', 'night out', '₱200+'],
   scandal: ['sweet', 'date', 'soft & floral', 'garden', 'moderate', '₱150–₱200'],
   'sweet-candy': ['sweet', 'date', 'light & airy', 'cozy café', 'moderate', 'under ₱150'],
 }
 
-
 export default function ScentQuiz() {
   const { user, authLoading } = useAuth()
-  if (authLoading) return <main><Skeleton /></main>
+  if (authLoading)
+    return (
+      <main>
+        <Skeleton />
+      </main>
+    )
 
   const storageKey = `alt-quiz-${user?.email.toLowerCase() || 'guest'}`
   return <ScentQuizContent key={storageKey} storageKey={storageKey} />
@@ -87,25 +141,19 @@ function ScentQuizContent({ storageKey }: { storageKey: string }) {
   const { products, loading, error } = useProducts()
 
   const [progress, setProgress] = useState<QuizProgress>(() => {
-    const stored = readStored<QuizProgress>(
-      storageKey,
-      { answers: [], step: 0 },
-      isQuizProgress
-    )
+    const stored = readStored<QuizProgress>(storageKey, { answers: [], step: 0 }, isQuizProgress)
     return { ...stored, step: Math.min(stored.step, 4) }
   })
 
   const { answers, step } = progress
-  const [direction,setDirection]=useState(1)
+  const [direction, setDirection] = useState(1)
   const [finished, setFinished] = useState(false)
   const { add } = useCart()
 
   const visibleQuestionIndices = step === 0 ? [0, 1] : [step + 1]
   const progressNumber = step === 0 ? 1 : step + 2
 
-  const canContinue = step === 0
-    ? Boolean(answers[0] && answers[1])
-    : Boolean(answers[step + 1])
+  const canContinue = step === 0 ? Boolean(answers[0] && answers[1]) : Boolean(answers[step + 1])
 
   const recommendation = useMemo(() => {
     const preferences = answers.map((answer) => answer.toLowerCase())
@@ -116,15 +164,13 @@ function ScentQuizContent({ storageKey }: { storageKey: string }) {
       if (!best) return product
 
       const score = (recommendationKeywords[product.id] || []).reduce(
-        (total, keyword) =>
-          total + (preferences.includes(keyword.toLowerCase()) ? 1 : 0),
-        0
+        (total, keyword) => total + (preferences.includes(keyword.toLowerCase()) ? 1 : 0),
+        0,
       )
 
       const bestScore = (recommendationKeywords[best.id] || []).reduce(
-        (total, keyword) =>
-          total + (preferences.includes(keyword.toLowerCase()) ? 1 : 0),
-        0
+        (total, keyword) => total + (preferences.includes(keyword.toLowerCase()) ? 1 : 0),
+        0,
       )
 
       return score > bestScore ? product : best
@@ -165,7 +211,11 @@ function ScentQuizContent({ storageKey }: { storageKey: string }) {
   }
 
   if (loading) {
-    return <main><Skeleton /></main>
+    return (
+      <main>
+        <Skeleton />
+      </main>
+    )
   }
 
   if (error) {
@@ -186,11 +236,13 @@ function ScentQuizContent({ storageKey }: { storageKey: string }) {
         {!finished ? (
           <>
             <div className="quiz-progress">
-              <p>{progressNumber} / {quizQuestions.length}</p>
+              <p>
+                {progressNumber} / {quizQuestions.length}
+              </p>
               <div>
                 <span
                   style={{
-                    transform: "scaleX("+progressNumber / quizQuestions.length+")",
+                    transform: 'scaleX(' + progressNumber / quizQuestions.length + ')',
                   }}
                 />
               </div>
@@ -215,19 +267,14 @@ function ScentQuizContent({ storageKey }: { storageKey: string }) {
                         <button
                           key={option}
                           className={
-                            answers[questionIndex] === option
-                              ? 'quiz-option selected'
-                              : 'quiz-option'
+                            answers[questionIndex] === option ? 'quiz-option selected' : 'quiz-option'
                           }
-                          aria-pressed={answers[questionIndex]===option} onClick={() => select(questionIndex, option)}
+                          aria-pressed={answers[questionIndex] === option}
+                          onClick={() => select(questionIndex, option)}
                         >
-                          <span className="option-icon">
-                            {quizOptionIcons[option] || <Sparkles />}
-                          </span>
+                          <span className="option-icon">{quizOptionIcons[option] || <Sparkles />}</span>
                           <span>{option}</span>
-                          {answers[questionIndex] === option && (
-                            <Check className="option-check" />
-                          )}
+                          {answers[questionIndex] === option && <Check className="option-check" />}
                         </button>
                       ))}
                     </div>
@@ -237,19 +284,11 @@ function ScentQuizContent({ storageKey }: { storageKey: string }) {
             </div>
 
             <div className="quiz-navigation">
-              <button
-                className="back-button"
-                disabled={step === 0}
-                onClick={back}
-              >
+              <button className="back-button" disabled={step === 0} onClick={back}>
                 <ArrowLeft /> Back
               </button>
 
-              <button
-                className="primary-button"
-                disabled={!canContinue}
-                onClick={next}
-              >
+              <button className="primary-button" disabled={!canContinue} onClick={next}>
                 {step === 4 ? 'See Result' : 'Next'} <ArrowRight />
               </button>
             </div>
@@ -257,9 +296,7 @@ function ScentQuizContent({ storageKey }: { storageKey: string }) {
         ) : (
           <div className="quiz-result">
             <p className="eyebrow">YOUR PERSONAL SCENT</p>
-            <h1>
-              {recommendation ? 'We found your match' : 'No match this time'}
-            </h1>
+            <h1>{recommendation ? 'We found your match' : 'No match this time'}</h1>
 
             {recommendation ? (
               <div className="result-card">
@@ -273,20 +310,19 @@ function ScentQuizContent({ storageKey }: { storageKey: string }) {
                   <strong>{formatPeso(recommendation.price)}</strong>
                   <button
                     className="primary-button"
-                    disabled={(recommendation.stock_quantity ?? 0) <= 0} onClick={() => add(recommendation)}
+                    disabled={(recommendation.stock_quantity ?? 0) <= 0}
+                    onClick={() => add(recommendation)}
                   >
-                    {(recommendation.stock_quantity ?? 0) > 0 ? 'Add to Cart' : 'Out of stock'} <ShoppingBag />
+                    {(recommendation.stock_quantity ?? 0) > 0 ? 'Add to Cart' : 'Out of stock'}{' '}
+                    <ShoppingBag />
                   </button>
                 </div>
               </div>
             ) : (
               <div className="quiz-empty-state" role="status">
-                <h2>
-                  No fragrances match your selected budget right now.
-                </h2>
+                <h2>No fragrances match your selected budget right now.</h2>
                 <p>
-                  Try adjusting your price preference or check back when new
-                  products become available.
+                  Try adjusting your price preference or check back when new products become available.
                 </p>
               </div>
             )}

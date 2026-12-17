@@ -53,13 +53,15 @@ export function InternalNavigationProvider({ children }: { children: ReactNode }
       navigate(-1)
       return
     }
-    const safeFallback = fallbackTo.startsWith('/') && !fallbackTo.startsWith('//')
-      ? fallbackTo
-      : '/'
+    const safeFallback = fallbackTo.startsWith('/') && !fallbackTo.startsWith('//') ? fallbackTo : '/'
     navigate(safeFallback, { replace: true })
   }
 
-  return <InternalNavigationContext.Provider value={{ goBack }}>{children}</InternalNavigationContext.Provider>
+  return (
+    <InternalNavigationContext.Provider value={{ goBack }}>
+      {children}
+    </InternalNavigationContext.Provider>
+  )
 }
 
 export function BackButton({
@@ -78,13 +80,15 @@ export function BackButton({
   const navigation = useContext(InternalNavigationContext)
   if (!navigation) throw new Error('BackButton must be used within InternalNavigationProvider')
 
-  return <button
-    className={`back-button page-back-button${className ? ` ${className}` : ''}`}
-    type="button"
-    disabled={disabled}
-    onClick={() => onBack ? onBack() : navigation.goBack(fallbackTo)}
-  >
-    <ArrowLeft aria-hidden="true" />
-    <span>{label}</span>
-  </button>
+  return (
+    <button
+      className={`back-button page-back-button${className ? ` ${className}` : ''}`}
+      type="button"
+      disabled={disabled}
+      onClick={() => (onBack ? onBack() : navigation.goBack(fallbackTo))}
+    >
+      <ArrowLeft aria-hidden="true" />
+      <span>{label}</span>
+    </button>
+  )
 }

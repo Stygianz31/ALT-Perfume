@@ -6,11 +6,21 @@ import { NavLink, Navigate } from 'react-router-dom'
 import { ShoppingBag } from 'lucide-react'
 import { readDemoOrders, type DemoOrder } from '../data/demoOrders'
 import type { Product } from '../data/products'
-import { formatPeso, type DeliveryAddress, type DeliveryMethod, type PaymentMethod } from '../utils/checkout'
+import {
+  formatPeso,
+  type DeliveryAddress,
+  type DeliveryMethod,
+  type PaymentMethod,
+} from '../utils/checkout'
 import { supabase } from '../utils/supabase'
 import { BackButton } from '../components/BackButton'
 import AuthRecoveryScreen from '../components/AuthRecoveryScreen'
-import { getDeliveryMethodLabel, getPaymentMethodLabel, displayOrderReference, displayOrderStatus } from '../utils/orderLabels'
+import {
+  getDeliveryMethodLabel,
+  getPaymentMethodLabel,
+  displayOrderReference,
+  displayOrderStatus,
+} from '../utils/orderLabels'
 
 function formatOrderMilestoneDate(value?: string | null) {
   if (!value) return ''
@@ -55,9 +65,7 @@ function OrderProgress({ order }: { order: DemoOrder }) {
     return (
       <section className="order-cancellation" aria-label="Order cancellation details">
         <strong>Order Cancelled</strong>
-        {order.cancelledAt && (
-          <p>Cancelled on: {formatOrderMilestoneDate(order.cancelledAt)}</p>
-        )}
+        {order.cancelledAt && <p>Cancelled on: {formatOrderMilestoneDate(order.cancelledAt)}</p>}
         <p>
           <span>Reason: </span>
           {order.cancellationReason || 'No cancellation reason recorded.'}
@@ -73,18 +81,11 @@ function OrderProgress({ order }: { order: DemoOrder }) {
       <ol className="order-progress-steps">
         {steps.map((step, index) => {
           const isComplete = index <= currentStep
-          const milestoneDate = index === 0
-            ? step.date
-            : formatOrderMilestoneDate(step.date)
+          const milestoneDate = index === 0 ? step.date : formatOrderMilestoneDate(step.date)
 
           return (
-            <li
-              key={step.label}
-              className={isComplete ? 'is-complete' : ''}
-            >
-              <span className="order-progress-marker">
-                {isComplete ? '✓' : index + 1}
-              </span>
+            <li key={step.label} className={isComplete ? 'is-complete' : ''}>
+              <span className="order-progress-marker">{isComplete ? '✓' : index + 1}</span>
               <div className="order-progress-info">
                 <strong>{step.label}</strong>
                 {milestoneDate && <small>{milestoneDate}</small>}
@@ -96,7 +97,6 @@ function OrderProgress({ order }: { order: DemoOrder }) {
     </section>
   )
 }
-
 
 export default function PurchaseHistory() {
   const { user, authLoading, authError, retrySession } = useAuth()
@@ -119,16 +119,16 @@ export default function PurchaseHistory() {
         setLoadError('')
       }
 
-      const legacyOrders = readDemoOrders().filter((order) =>
-        order.userId === user.id
-      )
+      const legacyOrders = readDemoOrders().filter((order) => order.userId === user.id)
 
       if (showLoading) setOrders(legacyOrders)
 
       try {
-        const data = await allRows((from, to) => supabase
-          .from('orders')
-          .select(`
+        const data = await allRows((from, to) =>
+          supabase
+            .from('orders')
+            .select(
+              `
             id,
             order_reference,
             user_id,
@@ -161,9 +161,13 @@ export default function PurchaseHistory() {
               image,
               quantity
             )
-          `)
-          .eq('user_id', user.id)
-          .order('created_at', { ascending: false }).order('id').range(from, to))
+          `,
+            )
+            .eq('user_id', user.id)
+            .order('created_at', { ascending: false })
+            .order('id')
+            .range(from, to),
+        )
 
         type SupabaseOrderRow = {
           order_reference: string
@@ -225,9 +229,7 @@ export default function PurchaseHistory() {
             email: row.customer_email,
             contactNumber: row.customer_contact,
           },
-          ...(row.delivery_address
-            ? { deliveryAddress: row.delivery_address }
-            : {}),
+          ...(row.delivery_address ? { deliveryAddress: row.delivery_address } : {}),
           status: row.status,
           confirmedAt: row.confirmed_at,
           preparingAt: row.preparing_at,
@@ -243,9 +245,7 @@ export default function PurchaseHistory() {
         if (!cancelled && request === sequence) {
           setLoadError('')
           const onlineIds = new Set(onlineOrders.map((order) => order.id))
-          const remainingLegacyOrders = legacyOrders.filter(
-            (order) => !onlineIds.has(order.id)
-          )
+          const remainingLegacyOrders = legacyOrders.filter((order) => !onlineIds.has(order.id))
 
           setOrders([...onlineOrders, ...remainingLegacyOrders])
         }
@@ -253,9 +253,7 @@ export default function PurchaseHistory() {
         console.error('Unable to load purchase history:', error)
 
         if (!cancelled && request === sequence) {
-          setLoadError(
-            'We could not load your online purchase history. Please try again.'
-          )
+          setLoadError('We could not load your online purchase history. Please try again.')
         }
       } finally {
         if (!cancelled && request === sequence) {
@@ -278,25 +276,32 @@ export default function PurchaseHistory() {
           if (!cancelled) {
             void loadOrders(false)
           }
-        }
+        },
       )
-      .subscribe(status => { if (status === 'SUBSCRIBED' && !cancelled) void loadOrders(false) })
-    const reload = () => { if (!document.hidden) void loadOrders(false) }
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED' && !cancelled) void loadOrders(false)
+      })
+    const reload = () => {
+      if (!document.hidden) void loadOrders(false)
+    }
     window.addEventListener('online', reload)
     document.addEventListener('visibilitychange', reload)
     void loadOrders()
-    
+
     return () => {
       cancelled = true
       window.removeEventListener('online', reload)
       document.removeEventListener('visibilitychange', reload)
       void supabase.removeChannel(orderChannel)
     }
-
   }, [user, authLoading, authError, retryCount])
 
   if (authLoading) {
-    return <main><Skeleton /></main>
+    return (
+      <main>
+        <Skeleton />
+      </main>
+    )
   }
 
   if (authError) {
@@ -307,99 +312,96 @@ export default function PurchaseHistory() {
     return <Navigate to="/login" replace state={{ from: '/history' }} />
   }
 
-  return <main className="page">
-    <div className="purchase-history-toolbar">
-      <BackButton fallbackTo="/account" />
-    </div>
-
-    <header className="page-heading">
-      <p className="eyebrow">YOUR ORDERS</p>
-      <h1>Purchase History</h1>
-    </header>
-
-    {isLoading && (
-      <Skeleton />
-    )}
-
-    {loadError && (
-      <div className="checkout-error" role="alert">
-        <p>{loadError}</p>
-        <button
-          type="button"
-          className="back-button"
-          onClick={() => setRetryCount((count) => count + 1)}
-        >
-          Try Again
-        </button>
+  return (
+    <main className="page">
+      <div className="purchase-history-toolbar">
+        <BackButton fallbackTo="/account" />
       </div>
-    )}
 
-    {!isLoading && orders.length > 0 && (
-      <div className="order-list">
-        {orders.map((order) => (
-          <article className="order-card" key={order.id}>
-            <div className="order-card-head">
-              <div>
-                <p>ORDER</p>
-                <strong>{displayOrderReference(order.id)}</strong>
-              </div>
-              <div>
-                <p>DATE</p>
-                <strong>{order.date}</strong>
-              </div>
-              <span>{displayOrderStatus(order.status)}</span>
-            </div>
+      <header className="page-heading">
+        <p className="eyebrow">YOUR ORDERS</p>
+        <h1>Purchase History</h1>
+      </header>
 
-            <OrderProgress order={order} />
+      {isLoading && <Skeleton />}
 
-            <div className="order-products">
-              {order.items.map((item, index) => (
-                <div key={`${item.name}-${index}`}>
-                  <span>{item.name}</span>
-                  <strong>Qty {item.quantity}</strong>
+      {loadError && (
+        <div className="checkout-error" role="alert">
+          <p>{loadError}</p>
+          <button
+            type="button"
+            className="back-button"
+            onClick={() => setRetryCount((count) => count + 1)}
+          >
+            Try Again
+          </button>
+        </div>
+      )}
+
+      {!isLoading && orders.length > 0 && (
+        <div className="order-list">
+          {orders.map((order) => (
+            <article className="order-card" key={order.id}>
+              <div className="order-card-head">
+                <div>
+                  <p>ORDER</p>
+                  <strong>{displayOrderReference(order.id)}</strong>
                 </div>
-              ))}
-            </div>
+                <div>
+                  <p>DATE</p>
+                  <strong>{order.date}</strong>
+                </div>
+                <span>{displayOrderStatus(order.status)}</span>
+              </div>
 
-            <div className="order-history-details">
-              <div>
-                <span>Customer</span>
-                <strong>{order.customer?.name ?? order.userEmail}</strong>
-              </div>
-              <div>
-                <span>Delivery method</span>
-                <strong>{getDeliveryMethodLabel(order.deliveryMethod)}</strong>
-              </div>
-              <div>
-                <span>Delivery fee</span>
-                <strong>
-                  {order.deliveryFee === undefined
-                    ? 'Not recorded'
-                    : order.deliveryFee === 0
-                      ? 'FREE (₱0)'
-                      : formatPeso(order.deliveryFee)}
-                </strong>
-              </div>
-              <div>
-                <span>Payment method</span>
-                <strong>{getPaymentMethodLabel(order.paymentMethod)}</strong>
-              </div>
-              <div>
-                <span>Product subtotal</span>
-                <strong>{formatPeso(order.subtotal ?? order.total)}</strong>
-              </div>
-              <div>
-                <span>Total quantity</span>
-                <strong>
-                  {order.items.reduce((sum, item) => sum + item.quantity, 0)}
-                </strong>
-              </div>
-            </div>
+              <OrderProgress order={order} />
 
-            {order.deliveryAddress && (
-              <p className="order-history-address">
-                Delivery address: {
-                  [
+              <div className="order-products">
+                {order.items.map((item, index) => (
+                  <div key={`${item.name}-${index}`}>
+                    <span>{item.name}</span>
+                    <strong>Qty {item.quantity}</strong>
+                  </div>
+                ))}
+              </div>
+
+              <div className="order-history-details">
+                <div>
+                  <span>Customer</span>
+                  <strong>{order.customer?.name ?? order.userEmail}</strong>
+                </div>
+                <div>
+                  <span>Delivery method</span>
+                  <strong>{getDeliveryMethodLabel(order.deliveryMethod)}</strong>
+                </div>
+                <div>
+                  <span>Delivery fee</span>
+                  <strong>
+                    {order.deliveryFee === undefined
+                      ? 'Not recorded'
+                      : order.deliveryFee === 0
+                        ? 'FREE (₱0)'
+                        : formatPeso(order.deliveryFee)}
+                  </strong>
+                </div>
+                <div>
+                  <span>Payment method</span>
+                  <strong>{getPaymentMethodLabel(order.paymentMethod)}</strong>
+                </div>
+                <div>
+                  <span>Product subtotal</span>
+                  <strong>{formatPeso(order.subtotal ?? order.total)}</strong>
+                </div>
+                <div>
+                  <span>Total quantity</span>
+                  <strong>{order.items.reduce((sum, item) => sum + item.quantity, 0)}</strong>
+                </div>
+              </div>
+
+              {order.deliveryAddress && (
+                <p className="order-history-address">
+                  Delivery address:{' '}
+                  {[
                     order.deliveryAddress.fullName,
                     order.deliveryAddress.contactNumber,
                     order.deliveryAddress.region,
@@ -409,29 +411,31 @@ export default function PurchaseHistory() {
                     order.deliveryAddress.street,
                     order.deliveryAddress.landmark,
                     order.deliveryAddress.instructions,
-                  ].filter(Boolean).join(', ')
-                }
-              </p>
-            )}
+                  ]
+                    .filter(Boolean)
+                    .join(', ')}
+                </p>
+              )}
 
-            <div className="order-total">
-              <span>Final total</span>
-              <strong>{formatPeso(order.total)}</strong>
-            </div>
-          </article>
-        ))}
-      </div>
-    )}
+              <div className="order-total">
+                <span>Final total</span>
+                <strong>{formatPeso(order.total)}</strong>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
 
-    {!isLoading && !loadError && orders.length === 0 && (
-      <div className="empty-state">
-        <ShoppingBag />
-        <h2>You haven't placed any orders yet.</h2>
-        <p>Find a fragrance that feels like you.</p>
-        <NavLink className="primary-button" to="/shop">
-          Start Shopping
-        </NavLink>
-      </div>
-    )}
-  </main>
+      {!isLoading && !loadError && orders.length === 0 && (
+        <div className="empty-state">
+          <ShoppingBag />
+          <h2>You haven't placed any orders yet.</h2>
+          <p>Find a fragrance that feels like you.</p>
+          <NavLink className="primary-button" to="/shop">
+            Start Shopping
+          </NavLink>
+        </div>
+      )}
+    </main>
+  )
 }

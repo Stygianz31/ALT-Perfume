@@ -1,4 +1,4 @@
-import { SINGLE_DELIVERY_FEE } from '../constants'
+import { SINGLE_DELIVERY_FEE } from '../constants.ts'
 export type DeliveryMethod = 'store-pickup' | 'home-delivery'
 export type PaymentMethod = 'cash-on-delivery' | 'e-wallet' | 'digital-payment'
 

@@ -1,10 +1,20 @@
+import '../styles/admin.css'
 import Skeleton from '../components/Skeleton'
 import { ORDER_STATUSES, LOW_STOCK } from '../constants'
 import { useAdminAccess } from '../hooks/useAdminAccess'
 import { allRows } from '../utils/paginate'
 import { useCallback, useRef, useEffect, useMemo, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
-import { Activity, ArrowRight, Ban, LogOut, Package, RefreshCw, ShieldCheck, ShoppingBag } from 'lucide-react'
+import {
+  Activity,
+  ArrowRight,
+  Ban,
+  LogOut,
+  Package,
+  RefreshCw,
+  ShieldCheck,
+  ShoppingBag,
+} from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { supabase } from '../utils/supabase'
 import { formatPeso } from '../utils/checkout'
@@ -99,8 +109,6 @@ type AdminNotification = {
   created_at: string
 }
 
-
-
 function getStockStatus(quantity: number) {
   if (quantity <= 0) {
     return { label: 'Out of Stock', className: 'out' }
@@ -120,9 +128,7 @@ function getNextOrderStatus(order: AdminOrder) {
     case 'Confirmed':
       return 'Preparing'
     case 'Preparing':
-      return order.delivery_method === 'store-pickup'
-        ? 'Ready for Pickup'
-        : 'Out for Delivery'
+      return order.delivery_method === 'store-pickup' ? 'Ready for Pickup' : 'Out for Delivery'
     case 'Ready for Pickup':
     case 'Out for Delivery':
       return 'Completed'
@@ -143,24 +149,52 @@ function formatDate(value: string | null) {
 export default function AdminDashboard() {
   const { user, authLoading, authError, retrySession, logout } = useAuth()
   const id = !authLoading && !authError ? user?.id : undefined
-  if (authLoading) return <main><Skeleton /></main>
-  if (authError) return <main className="admin-loading">{authError}<button onClick={retrySession}>Retry</button></main>
+  if (authLoading)
+    return (
+      <main>
+        <Skeleton />
+      </main>
+    )
+  if (authError)
+    return (
+      <main className="admin-loading">
+        {authError}
+        <button onClick={retrySession}>Retry</button>
+      </main>
+    )
   if (!user) return <Navigate to="/login" replace state={{ from: '/admin' }} />
   return <AccessGate key={id} user={user} logout={logout} />
 }
 
-type AdminProps = { user: NonNullable<ReturnType<typeof useAuth>['user']>; logout: () => Promise<boolean> }
+type AdminProps = {
+  user: NonNullable<ReturnType<typeof useAuth>['user']>
+  logout: () => Promise<boolean>
+}
 
 function AccessGate(props: AdminProps) {
   const access = useAdminAccess(props.user.id)
   const navigate = useNavigate()
-  if (access === 'checking') return <main><Skeleton /></main>
-  if (access !== 'granted') return <main className="admin-access-denied">
-    <ShieldCheck size={42} />
-    <h1>{access === 'failed' ? 'Access check failed' : 'Access Denied'}</h1>
-    {access === 'failed' && <button className="admin-button" onClick={() => location.reload()}>Retry</button>}
-    <button className="admin-button" onClick={() => navigate('/')}>Return to Store</button>
-  </main>
+  if (access === 'checking')
+    return (
+      <main>
+        <Skeleton />
+      </main>
+    )
+  if (access !== 'granted')
+    return (
+      <main className="admin-access-denied">
+        <ShieldCheck size={42} />
+        <h1>{access === 'failed' ? 'Access check failed' : 'Access Denied'}</h1>
+        {access === 'failed' && (
+          <button className="admin-button" onClick={() => location.reload()}>
+            Retry
+          </button>
+        )}
+        <button className="admin-button" onClick={() => navigate('/')}>
+          Return to Store
+        </button>
+      </main>
+    )
   return <Dashboard {...props} />
 }
 
@@ -182,8 +216,7 @@ function useDashboard({ user, logout }: AdminProps) {
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('All')
   const [productSearch, setProductSearch] = useState('')
-  const [productForm, setProductForm] =
-    useState<ProductFormData>(EMPTY_PRODUCT_FORM)
+  const [productForm, setProductForm] = useState<ProductFormData>(EMPTY_PRODUCT_FORM)
   const [original, setOriginal] = useState<AdminProduct | null>(null)
   const [editingProductId, setEditingProductId] = useState<string | null>(null)
   const [showProductForm, setShowProductForm] = useState(false)
@@ -197,19 +230,20 @@ function useDashboard({ user, logout }: AdminProps) {
   const [orderFeedback, setOrderFeedback] = useState('')
   const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null)
   const [notifications, setNotifications] = useState<AdminNotification[]>([])
-  const [notificationError,setNotificationError] = useState('')
+  const [notificationError, setNotificationError] = useState('')
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [notificationsLoading, setNotificationsLoading] = useState(false)
-
 
   const loadOrders = useCallback(async () => {
     setOrdersLoading(true)
 
     try {
       const request = ++requests.current.orders
-      const data = await allRows((from, to) => supabase
-        .from('orders')
-        .select(`
+      const data = await allRows((from, to) =>
+        supabase
+          .from('orders')
+          .select(
+            `
           id,
           order_reference,
           user_id,
@@ -237,9 +271,12 @@ function useDashboard({ user, logout }: AdminProps) {
             price,
             quantity
           )
-        `)
-        .order('created_at', { ascending: false })
-        .order('id').range(from, to))
+        `,
+          )
+          .order('created_at', { ascending: false })
+          .order('id')
+          .range(from, to),
+      )
       if (request !== requests.current.orders) return
 
       setOrders((data ?? []) as unknown as AdminOrder[])
@@ -253,9 +290,11 @@ function useDashboard({ user, logout }: AdminProps) {
 
     try {
       const request = ++requests.current.products
-      const data = await allRows((from, to) => supabase
-        .from('products')
-        .select(`
+      const data = await allRows((from, to) =>
+        supabase
+          .from('products')
+          .select(
+            `
           id,
           name,
           description,
@@ -268,9 +307,12 @@ function useDashboard({ user, logout }: AdminProps) {
           is_active,
           created_at,
           updated_at
-        `)
-        .order('created_at', { ascending: false })
-        .order('id').range(from, to))
+        `,
+          )
+          .order('created_at', { ascending: false })
+          .order('id')
+          .range(from, to),
+      )
       if (request !== requests.current.products) return
 
       const loadedProducts = (data ?? []) as AdminProduct[]
@@ -297,21 +339,30 @@ function useDashboard({ user, logout }: AdminProps) {
       await loadOrders()
     } catch (error) {
       console.error('Unable to refresh orders:', error)
-      setLoadError(
-        `Unable to refresh orders: ${
-          error instanceof Error ? error.message : String(error)
-        }`
-      )
+      setLoadError(`Unable to refresh orders: ${error instanceof Error ? error.message : String(error)}`)
     }
   }
 
   useEffect(() => {
     let active = true
     const ids = requests.current
-    const initial = window.setTimeout(() => void Promise.all([loadOrders(), loadProducts()])
-      .catch(() => { if (active) setLoadError('Some dashboard data could not be loaded. Please refresh.') })
-      .finally(() => { if (active) setAdminLoading(false) }), 0)
-    return () => { active = false; window.clearTimeout(initial); ids.orders++; ids.products++ }
+    const initial = window.setTimeout(
+      () =>
+        void Promise.all([loadOrders(), loadProducts()])
+          .catch(() => {
+            if (active) setLoadError('Some dashboard data could not be loaded. Please refresh.')
+          })
+          .finally(() => {
+            if (active) setAdminLoading(false)
+          }),
+      0,
+    )
+    return () => {
+      active = false
+      window.clearTimeout(initial)
+      ids.orders++
+      ids.products++
+    }
   }, [loadOrders, loadProducts])
 
   useEffect(() => {
@@ -320,36 +371,27 @@ function useDashboard({ user, logout }: AdminProps) {
       setNotificationsLoading(true)
 
       try {
-      const { data, error } = await supabase
-        .from('admin_notifications')
-        .select(
-          'id, order_id, order_reference, event_type, title, message, is_read, created_at'
-        )
-        .eq('admin_user_id', user.id)
-        .order('created_at', { ascending: false })
-        .limit(50)
+        const { data, error } = await supabase
+          .from('admin_notifications')
+          .select('id, order_id, order_reference, event_type, title, message, is_read, created_at')
+          .eq('admin_user_id', user.id)
+          .order('created_at', { ascending: false })
+          .limit(50)
 
-      if (error) throw error
+        if (error) throw error
 
-      if (active) {
-        setNotifications((previous) => {
-          const incoming = data ?? []
-          const incomingIds = new Set(incoming.map((item) => item.id))
+        if (active) {
+          setNotifications((previous) => {
+            const incoming = data ?? []
+            const incomingIds = new Set(incoming.map((item) => item.id))
 
-          return [
-            ...incoming,
-            ...previous.filter((item) => !incomingIds.has(item.id)),
-          ]
-            .sort(
-              (a, b) =>
-                new Date(b.created_at).getTime() -
-                new Date(a.created_at).getTime()
-            )
-            .slice(0, 50)
-        })
+            return [...incoming, ...previous.filter((item) => !incomingIds.has(item.id))]
+              .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+              .slice(0, 50)
+          })
 
-        setNotificationError('')
-      }
+          setNotificationError('')
+        }
       } catch {
         if (active) setNotificationError('Notifications unavailable. Refresh to retry.')
       } finally {
@@ -368,16 +410,12 @@ function useDashboard({ user, logout }: AdminProps) {
           filter: `admin_user_id=eq.${user.id}`,
         },
         (payload) => {
-          const newNotification =
-            payload.new as AdminNotification
+          const newNotification = payload.new as AdminNotification
 
-          setNotifications((previous) => [
-            newNotification,
-            ...previous.filter(
-              (item) => item.id !== newNotification.id
-            ),
-          ].slice(0, 50))
-        }
+          setNotifications((previous) =>
+            [newNotification, ...previous.filter((item) => item.id !== newNotification.id)].slice(0, 50),
+          )
+        },
       )
       .subscribe()
 
@@ -388,12 +426,9 @@ function useDashboard({ user, logout }: AdminProps) {
       void supabase.removeChannel(channel)
     }
   }, [user.id])
-  
 
-  const unreadNotificationCount = notifications.filter(
-    (notification) => !notification.is_read
-  ).length
-  
+  const unreadNotificationCount = notifications.filter((notification) => !notification.is_read).length
+
   const filteredOrders = useMemo(() => {
     const term = search.trim().toLowerCase()
 
@@ -404,8 +439,7 @@ function useDashboard({ user, logout }: AdminProps) {
         order.customer_name.toLowerCase().includes(term) ||
         order.customer_email.toLowerCase().includes(term)
 
-      const matchesStatus =
-        statusFilter === 'All' || order.status === statusFilter
+      const matchesStatus = statusFilter === 'All' || order.status === statusFilter
 
       return matchesSearch && matchesStatus
     })
@@ -427,13 +461,9 @@ function useDashboard({ user, logout }: AdminProps) {
     .filter((order) => order.status !== 'Cancelled')
     .reduce((sum, order) => sum + Number(order.total), 0)
 
-  const customerCount = new Set(
-    orders.map((order) => order.user_id)
-  ).size
+  const customerCount = new Set(orders.map((order) => order.user_id)).size
 
-  const pendingOrders = orders.filter(
-    (order) => order.status === 'Order Placed'
-  ).length
+  const pendingOrders = orders.filter((order) => order.status === 'Order Placed').length
 
   const updateStockDraft = (productId: string, value: string) => {
     if (value !== '' && !/^\d+$/.test(value)) return
@@ -506,8 +536,11 @@ function useDashboard({ user, logout }: AdminProps) {
 
     try {
       const update = supabase.from('products').update({ stock_quantity: quantity }).eq('id', product.id)
-      const { data, error } = await (product.stock_quantity == null
-        ? update.is('stock_quantity', null) : update.eq('stock_quantity', product.stock_quantity))
+      const { data, error } = await (
+        product.stock_quantity == null
+          ? update.is('stock_quantity', null)
+          : update.eq('stock_quantity', product.stock_quantity)
+      )
         .select('id, stock_quantity')
         .single()
 
@@ -515,10 +548,8 @@ function useDashboard({ user, logout }: AdminProps) {
 
       setProducts((previous) =>
         previous.map((item) =>
-          item.id === product.id
-            ? { ...item, stock_quantity: data.stock_quantity }
-            : item
-        )
+          item.id === product.id ? { ...item, stock_quantity: data.stock_quantity } : item,
+        ),
       )
 
       setStockDrafts((previous) => ({
@@ -536,8 +567,7 @@ function useDashboard({ user, logout }: AdminProps) {
     } catch (error) {
       console.error('Unable to update product stock:', error)
 
-      const message =
-        error instanceof Error ? error.message : String(error)
+      const message = error instanceof Error ? error.message : String(error)
 
       setStockFeedback((previous) => ({
         ...previous,
@@ -597,23 +627,27 @@ function useDashboard({ user, logout }: AdminProps) {
       return
     }
 
-    if (!['rose','amber','sage','lilac','sand','blush'].includes(productForm.tone)) {
+    if (!['rose', 'amber', 'sage', 'lilac', 'sand', 'blush'].includes(productForm.tone)) {
       setProductFormError('Choose rose, amber, sage, lilac, sand or blush.')
       return
     }
-    if (productForm.image.trim() && !/^(?:\/(?![/\\])|https:\/\/[^/\s]+)/i.test(productForm.image.trim())) {
+    if (
+      productForm.image.trim() &&
+      !/^(?:\/(?![/\\])|https:\/\/[^/\s]+)/i.test(productForm.image.trim())
+    ) {
       setProductFormError('Use a local /images/ path or an HTTPS image URL.')
       return
     }
-    if (!/^\d+(?:\.\d{1,2})?$/.test(productForm.price) || !Number.isSafeInteger(Math.round(price*100)) || price <= 0) {
+    if (
+      !/^\d+(?:\.\d{1,2})?$/.test(productForm.price) ||
+      !Number.isSafeInteger(Math.round(price * 100)) ||
+      price <= 0
+    ) {
       setProductFormError('Use a positive price with at most two decimal places.')
       return
     }
 
-    if (
-      !/^\d+$/.test(productForm.stock_quantity) ||
-      !Number.isSafeInteger(stock)
-    ) {
+    if (!/^\d+$/.test(productForm.stock_quantity) || !Number.isSafeInteger(stock)) {
       setProductFormError('Stock must be a valid non-negative whole number.')
       return
     }
@@ -655,9 +689,7 @@ function useDashboard({ user, logout }: AdminProps) {
 
         const id = `${slug || 'product'}-${Date.now().toString(36)}`
 
-        const { error } = await supabase
-          .from('products')
-          .insert({ id, ...productData })
+        const { error } = await supabase.from('products').insert({ id, ...productData })
 
         if (error) throw error
       }
@@ -665,18 +697,14 @@ function useDashboard({ user, logout }: AdminProps) {
       await loadProducts().catch(() => setLoadError('Saved. Refresh to see the latest catalog.'))
 
       setProductFormSuccess(
-        editingProductId
-          ? 'Product updated successfully.'
-          : 'Product added successfully.'
+        editingProductId ? 'Product updated successfully.' : 'Product added successfully.',
       )
       setShowProductForm(false)
       setEditingProductId(null)
       setProductForm(EMPTY_PRODUCT_FORM)
     } catch (error) {
       console.error('Unable to save product:', error)
-      setProductFormError(
-        error instanceof Error ? error.message : 'Unable to save product.'
-      )
+      setProductFormError(error instanceof Error ? error.message : 'Unable to save product.')
     } finally {
       setSavingProduct(false)
     }
@@ -684,7 +712,7 @@ function useDashboard({ user, logout }: AdminProps) {
 
   const deleteProduct = async (product: AdminProduct) => {
     const confirmed = window.confirm(
-      `Are you sure you want to delete "${product.name}"? This action cannot be undone.`
+      `Are you sure you want to delete "${product.name}"? This action cannot be undone.`,
     )
 
     if (!confirmed) return
@@ -697,13 +725,13 @@ function useDashboard({ user, logout }: AdminProps) {
       const { error } = await supabase
         .from('products')
         .delete()
-        .eq('id', product.id).select('id').single()
+        .eq('id', product.id)
+        .select('id')
+        .single()
 
       if (error) throw error
 
-      setProducts((previous) =>
-        previous.filter((item) => item.id !== product.id)
-      )
+      setProducts((previous) => previous.filter((item) => item.id !== product.id))
 
       setStockDrafts((previous) => {
         const updated = { ...previous }
@@ -714,9 +742,7 @@ function useDashboard({ user, logout }: AdminProps) {
       setProductFormSuccess('Product deleted successfully.')
     } catch (error) {
       console.error('Unable to delete product:', error)
-      setProductFormError(
-        error instanceof Error ? error.message : 'Unable to delete product.'
-      )
+      setProductFormError(error instanceof Error ? error.message : 'Unable to delete product.')
     } finally {
       setDeletingProductId(null)
     }
@@ -728,7 +754,7 @@ function useDashboard({ user, logout }: AdminProps) {
     if (!nextStatus) return
 
     const confirmed = window.confirm(
-      `Move order ${order.order_reference} from "${order.status}" to "${nextStatus}"?`
+      `Move order ${order.order_reference} from "${order.status}" to "${nextStatus}"?`,
     )
 
     if (!confirmed) return
@@ -746,17 +772,11 @@ function useDashboard({ user, logout }: AdminProps) {
       if (error) throw error
 
       await loadOrders().catch(() => setLoadError('Updated. Refresh to view changes.'))
-      setOrderFeedback(
-        `${order.order_reference} updated to ${nextStatus}.`
-      )
+      setOrderFeedback(`${order.order_reference} updated to ${nextStatus}.`)
     } catch (error) {
       console.error('Unable to update order status:', error)
 
-      setOrderFeedback(
-        `Status update failed: ${
-          error instanceof Error ? error.message : String(error)
-        }`
-      )
+      setOrderFeedback(`Status update failed: ${error instanceof Error ? error.message : String(error)}`)
     } finally {
       setUpdatingOrderId(null)
     }
@@ -769,7 +789,7 @@ function useDashboard({ user, logout }: AdminProps) {
     }
 
     const reason = window.prompt(
-      `Enter the cancellation reason for ${order.order_reference} (maximum 500 characters):`
+      `Enter the cancellation reason for ${order.order_reference} (maximum 500 characters):`,
     )
 
     if (reason === null) return
@@ -787,7 +807,7 @@ function useDashboard({ user, logout }: AdminProps) {
     }
 
     const confirmed = window.confirm(
-      `Cancel order ${order.order_reference}?\n\nThe purchased stock will be restored.`
+      `Cancel order ${order.order_reference}?\n\nThe purchased stock will be restored.`,
     )
 
     if (!confirmed) return
@@ -804,18 +824,14 @@ function useDashboard({ user, logout }: AdminProps) {
 
       if (error) throw error
 
-      await Promise.all([loadOrders(), loadProducts()]).catch(() => setLoadError('Cancelled. Refresh to view changes.'))
-      setOrderFeedback(
-        `${order.order_reference} was cancelled. Stock has been restored.`
+      await Promise.all([loadOrders(), loadProducts()]).catch(() =>
+        setLoadError('Cancelled. Refresh to view changes.'),
       )
+      setOrderFeedback(`${order.order_reference} was cancelled. Stock has been restored.`)
     } catch (error) {
       console.error('Unable to cancel order:', error)
 
-      setOrderFeedback(
-        `Cancellation failed: ${
-          error instanceof Error ? error.message : String(error)
-        }`
-      )
+      setOrderFeedback(`Cancellation failed: ${error instanceof Error ? error.message : String(error)}`)
     } finally {
       setUpdatingOrderId(null)
     }
@@ -883,19 +899,13 @@ function useDashboard({ user, logout }: AdminProps) {
 
         <div className="admin-detail-card">
           <strong>Delivery Method</strong>
-          <p>
-            {order.delivery_method === 'home-delivery'
-              ? 'Home Delivery'
-              : 'Store Pickup'}
-          </p>
+          <p>{order.delivery_method === 'home-delivery' ? 'Home Delivery' : 'Store Pickup'}</p>
         </div>
 
         <div className="admin-detail-card">
           <strong>Payment Method</strong>
           <p>
-            {order.payment_method === 'cash-on-delivery'
-              ? 'Cash on Delivery'
-              : order.payment_method}
+            {order.payment_method === 'cash-on-delivery' ? 'Cash on Delivery' : order.payment_method}
           </p>
         </div>
 
@@ -915,17 +925,19 @@ function useDashboard({ user, logout }: AdminProps) {
           <strong>Delivery Address</strong>
 
           <div className="admin-address-grid">
-            {([
-              ['Recipient', 'fullName'],
-              ['Contact Number', 'contactNumber'],
-              ['Region', 'region'],
-              ['Province', 'province'],
-              ['City / Municipality', 'city'],
-              ['Barangay', 'barangay'],
-              ['Street / House Number', 'street'],
-              ['Landmark', 'landmark'],
-              ['Instructions', 'instructions'],
-            ] as const).map(([label, key]) => {
+            {(
+              [
+                ['Recipient', 'fullName'],
+                ['Contact Number', 'contactNumber'],
+                ['Region', 'region'],
+                ['Province', 'province'],
+                ['City / Municipality', 'city'],
+                ['Barangay', 'barangay'],
+                ['Street / House Number', 'street'],
+                ['Landmark', 'landmark'],
+                ['Instructions', 'instructions'],
+              ] as const
+            ).map(([label, key]) => {
               const value = order.delivery_address?.[key]
 
               return value ? (
@@ -943,18 +955,13 @@ function useDashboard({ user, logout }: AdminProps) {
         <strong>Purchased Products</strong>
 
         {order.order_items.map((item, index) => (
-          <div
-            className="admin-product-row"
-            key={`${item.product_id ?? 'item'}-${index}`}
-          >
+          <div className="admin-product-row" key={`${item.product_id ?? 'item'}-${index}`}>
             <div>
               <strong>{item.product_name}</strong>
               <span>Quantity: {item.quantity}</span>
             </div>
 
-            <strong>
-              {formatPeso(Number(item.price) * item.quantity)}
-            </strong>
+            <strong>{formatPeso(Number(item.price) * item.quantity)}</strong>
           </div>
         ))}
       </div>
@@ -972,9 +979,7 @@ function useDashboard({ user, logout }: AdminProps) {
           ['Confirmed', order.confirmed_at],
           ['Preparing', order.preparing_at],
           [
-            order.delivery_method === 'store-pickup'
-              ? 'Ready for Pickup'
-              : 'Out for Delivery',
+            order.delivery_method === 'store-pickup' ? 'Ready for Pickup' : 'Out for Delivery',
             order.ready_at,
           ],
           ['Completed', order.completed_at],
@@ -1003,13 +1008,79 @@ function useDashboard({ user, logout }: AdminProps) {
     </div>
   )
 
-  return { user, adminLoading, orders, ordersLoading, products, productsLoading, stockDrafts, savingProductId, stockFeedback, loadError, search, setSearch, statusFilter, setStatusFilter, productSearch, setProductSearch, productForm, setProductForm, editingProductId, showProductForm, savingProduct, productFormError, productFormSuccess, deletingProductId, activeSection, setActiveSection, orderView, setOrderView, orderFeedback, expandedOrderId, setExpandedOrderId, notifications, setNotifications, notificationError, setNotificationError, notificationsOpen, setNotificationsOpen, notificationsLoading, refreshOrders, unreadNotificationCount, filteredOrders, filteredProducts, totalSales, customerCount, pendingOrders, updateStockDraft, adjustStockDraft, saveStock, openAddProductForm, openEditProductForm, closeProductForm, saveProduct, deleteProduct, handleLogout, renderOrderDetails, getStockStatus, getStatusClass, formatDate, ORDER_STATUSES }
+  return {
+    user,
+    adminLoading,
+    orders,
+    ordersLoading,
+    products,
+    productsLoading,
+    stockDrafts,
+    savingProductId,
+    stockFeedback,
+    loadError,
+    search,
+    setSearch,
+    statusFilter,
+    setStatusFilter,
+    productSearch,
+    setProductSearch,
+    productForm,
+    setProductForm,
+    editingProductId,
+    showProductForm,
+    savingProduct,
+    productFormError,
+    productFormSuccess,
+    deletingProductId,
+    activeSection,
+    setActiveSection,
+    orderView,
+    setOrderView,
+    orderFeedback,
+    expandedOrderId,
+    setExpandedOrderId,
+    notifications,
+    setNotifications,
+    notificationError,
+    setNotificationError,
+    notificationsOpen,
+    setNotificationsOpen,
+    notificationsLoading,
+    refreshOrders,
+    unreadNotificationCount,
+    filteredOrders,
+    filteredProducts,
+    totalSales,
+    customerCount,
+    pendingOrders,
+    updateStockDraft,
+    adjustStockDraft,
+    saveStock,
+    openAddProductForm,
+    openEditProductForm,
+    closeProductForm,
+    saveProduct,
+    deleteProduct,
+    handleLogout,
+    renderOrderDetails,
+    getStockStatus,
+    getStatusClass,
+    formatDate,
+    ORDER_STATUSES,
+  }
 }
 export type DashboardModel = ReturnType<typeof useDashboard>
-function Dashboard(props:AdminProps) {
- const dashboard=useDashboard(props)
- const { user, adminLoading, loadError, activeSection, setActiveSection, refreshOrders, handleLogout }=dashboard
-  if (adminLoading) return <main><Skeleton /></main>
+function Dashboard(props: AdminProps) {
+  const dashboard = useDashboard(props)
+  const { user, adminLoading, loadError, activeSection, setActiveSection, refreshOrders, handleLogout } =
+    dashboard
+  if (adminLoading)
+    return (
+      <main>
+        <Skeleton />
+      </main>
+    )
 
   return (
     <main className="admin-layout">
@@ -1103,26 +1174,16 @@ function Dashboard(props:AdminProps) {
           </div>
         </header>
 
-        {loadError && (
-          <div className="admin-error">
-            {loadError}
-          </div>
-        )}
+        {loadError && <div className="admin-error">{loadError}</div>}
 
         {/* OVERVIEW */}
-        {activeSection === 'overview' && (
-          <Stats {...dashboard} />
-        )}
+        {activeSection === 'overview' && <Stats {...dashboard} />}
 
         {/* ORDERS */}
-        {activeSection === 'orders' && (
-          <Orders {...dashboard} />
-        )}
+        {activeSection === 'orders' && <Orders {...dashboard} />}
 
         {/* PRODUCTS */}
-        {activeSection === 'products' && (
-          <Products {...dashboard} />
-        )}
+        {activeSection === 'products' && <Products {...dashboard} />}
       </section>
     </main>
   )

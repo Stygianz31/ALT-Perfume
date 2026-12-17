@@ -11,27 +11,29 @@ import { BackButton } from '../components/BackButton'
 import AuthRecoveryScreen from '../components/AuthRecoveryScreen'
 
 export default function Account() {
-  const {
-    user,
-    authLoading,
-    authError,
-    profileError,
-    retrySession,
-    retryProfile,
-  } = useAuth()
-  if (authLoading) return <main><Skeleton /></main>
+  const { user, authLoading, authError, profileError, retrySession, retryProfile } = useAuth()
+  if (authLoading)
+    return (
+      <main>
+        <Skeleton />
+      </main>
+    )
   if (authError) return <AuthRecoveryScreen message={authError} onRetry={retrySession} />
   if (profileError) {
-    return <main className="page account-page">
-      <BackButton />
-      <div className="empty-state">
-        <h1>Profile unavailable</h1>
-        <p className="form-error" role="alert">{profileError}</p>
-        <button className="primary-button" type="button" onClick={retryProfile}>
-          Retry profile loading
-        </button>
-      </div>
-    </main>
+    return (
+      <main className="page account-page">
+        <BackButton />
+        <div className="empty-state">
+          <h1>Profile unavailable</h1>
+          <p className="form-error" role="alert">
+            {profileError}
+          </p>
+          <button className="primary-button" type="button" onClick={retryProfile}>
+            Retry profile loading
+          </button>
+        </div>
+      </main>
+    )
   }
   if (!user) return <Navigate to="/login" replace state={{ from: '/account' }} />
   return <AccountContent key={user.id} user={user} />
@@ -52,7 +54,7 @@ function AccountContent({ user }: { user: User }) {
   const [productUrl, setProductUrl] = useState('')
   const [qrError, setQrError] = useState('')
 
-  const selectedId = products.some(item => item.id === chosenId) ? chosenId : products[0]?.id ?? ''
+  const selectedId = products.some((item) => item.id === chosenId) ? chosenId : (products[0]?.id ?? '')
 
   const saveProfile = async (event: React.FormEvent) => {
     event.preventDefault()
@@ -75,7 +77,9 @@ function AccountContent({ user }: { user: User }) {
         const result = await updateEmail(requestedEmail, user.id)
         if (result.confirmationPending) {
           setEmail(user.email)
-          setProfileNotice(`Your name was saved. Confirm the email change sent to ${result.requestedEmail}; your current email remains ${user.email} until confirmation.`)
+          setProfileNotice(
+            `Your name was saved. Confirm the email change sent to ${result.requestedEmail}; your current email remains ${user.email} until confirmation.`,
+          )
           return
         }
       }
@@ -83,9 +87,9 @@ function AccountContent({ user }: { user: User }) {
       setProfileNotice('Profile changes saved.')
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Please try again.'
-      setProfileSaveError(nameSaved
-        ? `Your name was saved, but the email change failed: ${message}`
-        : message)
+      setProfileSaveError(
+        nameSaved ? `Your name was saved, but the email change failed: ${message}` : message,
+      )
       if (nameSaved) setEmail(user.email)
     } finally {
       setIsSavingProfile(false)
@@ -126,11 +130,7 @@ function AccountContent({ user }: { user: User }) {
       </header>
 
       <div className="account-history-link">
-        <NavLink
-          className="back-button"
-          to="/history"
-          state={{ from: '/account' }}
-        >
+        <NavLink className="back-button" to="/history" state={{ from: '/account' }}>
           View Purchase History
         </NavLink>
       </div>
@@ -139,10 +139,16 @@ function AccountContent({ user }: { user: User }) {
         <section className="profile-card">
           <h2>Profile Details</h2>
 
-          {profileNotice && <p className="saved-message" role="status">{profileNotice}</p>}
+          {profileNotice && (
+            <p className="saved-message" role="status">
+              {profileNotice}
+            </p>
+          )}
 
           {profileSaveError && (
-            <p className="form-error" role="alert">{profileSaveError}</p>
+            <p className="form-error" role="alert">
+              {profileSaveError}
+            </p>
           )}
 
           <form onSubmit={saveProfile}>
@@ -150,7 +156,8 @@ function AccountContent({ user }: { user: User }) {
               Name
               <input
                 required
-                value={name} disabled={isSavingProfile}
+                value={name}
+                disabled={isSavingProfile}
                 onChange={(e) => {
                   setName(e.target.value)
                   setProfileNotice('')
@@ -164,7 +171,8 @@ function AccountContent({ user }: { user: User }) {
               <input
                 required
                 type="email"
-                value={email} disabled={isSavingProfile}
+                value={email}
+                disabled={isSavingProfile}
                 onChange={(e) => {
                   setEmail(e.target.value)
                   setProfileNotice('')
@@ -173,7 +181,12 @@ function AccountContent({ user }: { user: User }) {
               />
             </label>
 
-            <button className="primary-button" type="submit" disabled={isSavingProfile} aria-busy={isSavingProfile}>
+            <button
+              className="primary-button"
+              type="submit"
+              disabled={isSavingProfile}
+              aria-busy={isSavingProfile}
+            >
               {isSavingProfile ? 'Saving...' : 'Save Changes'}
             </button>
           </form>
@@ -195,7 +208,9 @@ function AccountContent({ user }: { user: User }) {
           {productsLoading ? (
             <p>Loading fragrances...</p>
           ) : error ? (
-            <p className="form-error" role="alert">{error}</p>
+            <p className="form-error" role="alert">
+              {error}
+            </p>
           ) : products.length === 0 ? (
             <p>No fragrances are currently available.</p>
           ) : (
@@ -219,16 +234,14 @@ function AccountContent({ user }: { user: User }) {
                 </select>
               </label>
 
-              <button
-                className="primary-button"
-                onClick={generateQr}
-                disabled={!selectedId}
-              >
+              <button className="primary-button" onClick={generateQr} disabled={!selectedId}>
                 Generate QR Code
               </button>
 
               {qrError && (
-                <p className="form-error" role="alert">{qrError}</p>
+                <p className="form-error" role="alert">
+                  {qrError}
+                </p>
               )}
 
               {qrUrl && (

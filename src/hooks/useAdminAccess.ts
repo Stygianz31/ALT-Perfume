@@ -11,17 +11,24 @@ export function useAdminAccess(id?: string) {
     async function verify() {
       const n = ++request
       try {
-        const { data, error } = await supabase.from('user_roles').select('role')
-          .eq('user_id', id!).maybeSingle()
+        const { data, error } = await supabase
+          .from('user_roles')
+          .select('role')
+          .eq('user_id', id!)
+          .maybeSingle()
         if (error) throw error
-        if (active && request === n) setResult({ id: id!, access: data?.role === 'admin' ? 'granted' : 'denied' })
+        if (active && request === n)
+          setResult({ id: id!, access: data?.role === 'admin' ? 'granted' : 'denied' })
       } catch {
         if (active && request === n) setResult({ id: id!, access: 'failed' })
       }
     }
     void verify()
     window.addEventListener('focus', verify)
-    return () => { active = false; window.removeEventListener('focus', verify) }
+    return () => {
+      active = false
+      window.removeEventListener('focus', verify)
+    }
   }, [id])
   return !id ? 'denied' : result?.id === id ? result.access : 'checking'
 }

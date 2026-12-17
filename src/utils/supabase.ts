@@ -1,18 +1,26 @@
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
-import { createClient } from '@supabase/supabase-js';
+export let supabase: SupabaseClient
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-
-if (!supabaseUrl || !supabasePublishableKey) {
-  throw new Error('Supabase environment variables are missing.');
+// Bootstrap before mounting any providers. Never fall back to another store.
+export function initializeSupabase() {
+  const url = import.meta.env.VITE_SUPABASE_URL
+  const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
+  if (!url || !key) return false
+  try {
+    supabase = createClient(url, key, {
+      global: {
+        fetch: (input, init) => {
+          const timeout = AbortSignal.timeout(25000)
+          return fetch(input, {
+            ...init,
+            signal: init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout,
+          })
+        },
+      },
+    })
+    return true
+  } catch {
+    return false
+  }
 }
-
-export const supabase = createClient(
-  supabaseUrl,
-  supabasePublishableKey,
-  { global: { fetch: (input, init) => {
-    const timeout = AbortSignal.timeout(25000)
-    return fetch(input, { ...init, signal: init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout })
-  } } }
-);

@@ -5,5 +5,5 @@ export const store: {
   facebook?: string
   pickup?: string
   bestSellerIds: string[]
-  details: Record<string,{size?:string; top:string; heart:string; base:string}>
+  details: Record<string, { size?: string; top: string; heart: string; base: string }>
 } = { bestSellerIds: [], details: {} }

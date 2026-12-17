@@ -1,13 +1,5 @@
 import { AuthContext } from '../hooks/useAuth'
-import {
-
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../utils/supabase'
 
@@ -46,7 +38,6 @@ export type AuthContextType = {
   retryProfile: () => void
 }
 
-
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const sessionRef = useRef<Session | null>(null)
@@ -77,7 +68,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let active = true
     let authEventVersion = 0
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       authEventVersion += 1
       applySession(nextSession)
       setSessionError(null)
@@ -121,9 +114,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     }
 
-    if (!sessionUserId) return () => {
-      active = false
-    }
+    if (!sessionUserId)
+      return () => {
+        active = false
+      }
 
     const loadProfile = async () => {
       try {
@@ -133,8 +127,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           .eq('id', sessionUserId)
           .maybeSingle()
 
-        if (!active || requestId !== profileRequestId.current ||
-          sessionRef.current?.user.id !== sessionUserId) return
+        if (
+          !active ||
+          requestId !== profileRequestId.current ||
+          sessionRef.current?.user.id !== sessionUserId
+        )
+          return
         if (error) throw error
         if (!data) {
           setProfile(null)
@@ -142,19 +140,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return
         }
 
-        if (!active || requestId !== profileRequestId.current ||
-          sessionRef.current?.user.id !== sessionUserId) return
+        if (
+          !active ||
+          requestId !== profileRequestId.current ||
+          sessionRef.current?.user.id !== sessionUserId
+        )
+          return
 
         setProfile({ id: data.id, full_name: data.full_name })
       } catch (error) {
-        if (!active || requestId !== profileRequestId.current ||
-          sessionRef.current?.user.id !== sessionUserId) return
+        if (
+          !active ||
+          requestId !== profileRequestId.current ||
+          sessionRef.current?.user.id !== sessionUserId
+        )
+          return
         console.error('Unable to load the customer profile.', error)
         setProfile(null)
-        setProfileError('Your session is active, but your customer profile could not be loaded. Please retry.')
+        setProfileError(
+          'Your session is active, but your customer profile could not be loaded. Please retry.',
+        )
       } finally {
-        if (active && requestId === profileRequestId.current &&
-          sessionRef.current?.user.id === sessionUserId) {
+        if (
+          active &&
+          requestId === profileRequestId.current &&
+          sessionRef.current?.user.id === sessionUserId
+        ) {
           setProfileLoading(false)
         }
       }
@@ -172,9 +183,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!authUser) return null
 
     const metadataName = authUser.user_metadata?.full_name
-    const metadataAvatar =
-      authUser.user_metadata?.avatar_url ??
-      authUser.user_metadata?.picture
+    const metadataAvatar = authUser.user_metadata?.avatar_url ?? authUser.user_metadata?.picture
 
     return {
       id: authUser.id,
@@ -250,10 +259,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setProfileError(null)
   }
 
-  const updateEmail = async (
-    email: string,
-    expectedUserId: string,
-  ): Promise<EmailUpdateResult> => {
+  const updateEmail = async (email: string, expectedUserId: string): Promise<EmailUpdateResult> => {
     const currentUser = sessionRef.current?.user
     if (!currentUser || currentUser.id !== expectedUserId) {
       throw new Error('Your sign-in session changed. Please retry the email update.')
@@ -337,4 +343,3 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     </AuthContext.Provider>
   )
 }
-

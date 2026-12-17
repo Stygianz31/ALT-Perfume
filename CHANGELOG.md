@@ -18,3 +18,7 @@
 ## Phase 4
 - Added route and scroll motion, back navigation restoration, image and quiz transitions and cart feedback.
 - Added slideshow controls, hover and keyboard pausing, and reduced-motion handling.
+
+## Phase 5
+- Fixed duplicate headers after navigation and improved initial load and mobile controls.
+- Added six regression tests and recorded browser and Lighthouse results in VERIFICATION.md.

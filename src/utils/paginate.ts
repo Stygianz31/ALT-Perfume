@@ -1,6 +1,7 @@
 // Keep a deterministic secondary sort when paging by a non-unique column.
-export async function allRows<T>(page: (from: number, to: number) =>
-  PromiseLike<{ data: T[] | null; error: unknown }>) {
+export async function allRows<T>(
+  page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>,
+) {
   const rows: T[] = []
   const size = 500
   while (true) {

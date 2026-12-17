@@ -1,32 +1,27 @@
-# React + TypeScript + Vite
+# ALT Perfume
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React 19, Vite 7, TypeScript and Supabase storefront and administration.
 
-Currently, two official plugins are available:
+## Local setup
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Use Node 24 and run `npm ci`. Create a private `.env.local` in the project root with `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for your own Supabase project. Only the publishable key belongs in the browser. Keep private keys out of all Vite variables.
 
-## React Compiler
+Start with `npm run dev`. Use `npm test`, `npm run lint` and `npm run build` for checks. A build without configuration displays a setup notice. Restart the server after changing the local environment.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Store configuration
 
-## Expanding the Oxlint configuration
+- In `src/store.ts`, add verified contact and social links, pickup point, bestselling product IDs and top, heart and base notes when available. Missing optional content stays hidden. The main collection features active items with available stock first.
+- Product photos accept a local image path or HTTPS link. Bundled assets include responsive WebP files. Keep original paths and case intact.
+- Allow the local site origin and its `/reset-password` path in the Supabase authentication redirects. Test a real email link before launch.
+- Keep the existing delivery fee in `src/constants.ts` aligned with server calculations. Only single-unit home delivery incurs a fee. Payment is cash at delivery or pickup.
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+## Database verification before accepting real orders
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
+This repository contains the client. Obtain the project SQL definitions separately. Review policies, grants, functions and Realtime publication as follows.
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+- Verify anonymous, customer and administrator access separately. Customers must never assign roles, modify inventory, change order status or see other customers' profiles, orders, line items or notifications.
+- Check ownership enforcement on profiles and orders, active-only public product access, administrator-only product writes and per-administrator notifications.
+- Verify that create_order derives identity from the session, validates and aggregates positive quantities, calculates authoritative totals and decrements inventory atomically. Test two simultaneous orders for the last bottle.
+- Check execution privileges and role checks for update_order_status and cancel_order. Enforce legal transitions and restore stock exactly once on cancellation.
+- Enable the expected Realtime events on products, orders and admin_notifications and verify them with two real sessions.
+- A local pending flag prevents immediate retries after uncertain responses. Exactly-once submission across devices depends on the server's implementation. Confirm idempotency support before relying on it.

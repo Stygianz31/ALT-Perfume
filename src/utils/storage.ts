@@ -1,8 +1,4 @@
-export function readStored<T>(
-  key: string,
-  fallback: T,
-  isValid: (value: unknown) => value is T,
-): T {
+export function readStored<T>(key: string, fallback: T, isValid: (value: unknown) => value is T): T {
   try {
     const stored = localStorage.getItem(key)
     if (stored === null) return fallback

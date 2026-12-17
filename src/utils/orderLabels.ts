@@ -19,4 +19,3 @@ export function displayOrderReference(reference: string) {
 export function displayOrderStatus(status: string) {
   return /demo|demonstration/i.test(status) ? 'Order Placed' : status
 }
-
