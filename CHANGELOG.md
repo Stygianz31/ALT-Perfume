@@ -14,3 +14,7 @@
 - Refined the blush storefront with locally hosted fonts, scent families, FAQ, filters, product zoom and related scents.
 - Added an accessible mobile drawer, explicit order review and responsive admin controls.
 - Unverified store links, rankings, pickup details and note pyramids remain optional in src/store.ts.
+
+## Phase 4
+- Added route and scroll motion, back navigation restoration, image and quiz transitions and cart feedback.
+- Added slideshow controls, hover and keyboard pausing, and reduced-motion handling.

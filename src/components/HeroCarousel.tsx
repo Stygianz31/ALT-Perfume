@@ -1,7 +1,7 @@
 import { CAROUSEL_INTERVAL } from '../constants'
 import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Pause, Play } from 'lucide-react'
 import type { Product } from '../data/products'
 import Bottle from '../components/Bottle'
 
@@ -50,20 +50,29 @@ const heroSlides: Array<{
 export default function HeroCarousel() {
   const [activeSlide, setActiveSlide] = useState(0)
 
+  const [paused,setPaused] = useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [hover,setHover]=useState(false)
+  useEffect(()=>{
+    const media=matchMedia('(prefers-reduced-motion: reduce)')
+    const update=()=>setPaused(media.matches)
+    media.addEventListener('change',update)
+    return ()=>media.removeEventListener('change',update)
+  },[])
   useEffect(() => {
+    if(paused || hover) return
     const timer = window.setInterval(() => {
       if (document.visibilityState === 'visible') {
         setActiveSlide((current) => (current + 1) % heroSlides.length)
       }
     }, CAROUSEL_INTERVAL)
     return () => window.clearInterval(timer)
-  }, [])
+  }, [paused,hover,activeSlide])
 
-  return <section className="hero-carousel" aria-label="Featured fragrance campaigns" aria-roledescription="carousel">
+  return <section className="hero-carousel" data-paused={paused||hover} onMouseEnter={()=>setHover(true)} onMouseLeave={()=>setHover(false)} onFocus={e=>{if(e.target.matches(':focus-visible')&&!e.target.closest('.rotation'))setPaused(true)}} aria-label="Featured fragrance campaigns" aria-roledescription="carousel">
     {heroSlides.map((slide, index) => <article
       key={slide.theme}
       className={`hero-carousel__slide hero-carousel__slide--${slide.theme}${activeSlide === index ? ' is-active' : ''}`}
-      aria-hidden={activeSlide !== index}
+      aria-hidden={activeSlide !== index} inert={activeSlide !== index}
       aria-roledescription="slide"
       aria-label={`${index + 1} of ${heroSlides.length}`}
     >
@@ -84,6 +93,7 @@ export default function HeroCarousel() {
             </>}
       </div>
     </article>)}
+    <button type="button" className="rotation" onClick={()=>setPaused(!paused)} aria-label={paused?'Play slideshow':'Pause slideshow'}>{paused?<Play/>:<Pause/>}</button>
     <div className="hero-carousel__dots" aria-label="Choose a campaign slide">
       {heroSlides.map((slide, index) => <button
         key={slide.theme}

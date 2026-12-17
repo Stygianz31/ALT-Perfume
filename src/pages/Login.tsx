@@ -1,3 +1,4 @@
+import Skeleton from '../components/Skeleton'
 import { useAuth } from '../hooks/useAuth'
 import { useState } from 'react'
 import { NavLink, Navigate, useLocation } from 'react-router-dom'
@@ -19,7 +20,7 @@ export default function LoginPage() {
     user ? '/account' : null)
 
   if (authLoading) {
-    return <main className="auth-page"><p role="status">Restoring your session...</p></main>
+    return <main><Skeleton /></main>
   }
 
   if (authError) {

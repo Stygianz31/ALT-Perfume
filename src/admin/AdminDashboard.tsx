@@ -1,3 +1,4 @@
+import Skeleton from '../components/Skeleton'
 import { ORDER_STATUSES, LOW_STOCK } from '../constants'
 import { useAdminAccess } from '../hooks/useAdminAccess'
 import { allRows } from '../utils/paginate'
@@ -142,7 +143,7 @@ function formatDate(value: string | null) {
 export default function AdminDashboard() {
   const { user, authLoading, authError, retrySession, logout } = useAuth()
   const id = !authLoading && !authError ? user?.id : undefined
-  if (authLoading) return <main className="admin-loading" role="status">Restoring session…</main>
+  if (authLoading) return <main><Skeleton /></main>
   if (authError) return <main className="admin-loading">{authError}<button onClick={retrySession}>Retry</button></main>
   if (!user) return <Navigate to="/login" replace state={{ from: '/admin' }} />
   return <AccessGate key={id} user={user} logout={logout} />
@@ -153,7 +154,7 @@ type AdminProps = { user: NonNullable<ReturnType<typeof useAuth>['user']>; logou
 function AccessGate(props: AdminProps) {
   const access = useAdminAccess(props.user.id)
   const navigate = useNavigate()
-  if (access === 'checking') return <main className="admin-loading" role="status">Checking administrator access…</main>
+  if (access === 'checking') return <main><Skeleton /></main>
   if (access !== 'granted') return <main className="admin-access-denied">
     <ShieldCheck size={42} />
     <h1>{access === 'failed' ? 'Access check failed' : 'Access Denied'}</h1>
@@ -1008,7 +1009,7 @@ export type DashboardModel = ReturnType<typeof useDashboard>
 function Dashboard(props:AdminProps) {
  const dashboard=useDashboard(props)
  const { user, adminLoading, loadError, activeSection, setActiveSection, refreshOrders, handleLogout }=dashboard
-  if (adminLoading) return <main className="admin-loading" role="status">Loading dashboard…</main>
+  if (adminLoading) return <main><Skeleton /></main>
 
   return (
     <main className="admin-layout">

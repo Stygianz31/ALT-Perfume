@@ -217,7 +217,7 @@ export default function Navbar() {
 
           <NavLink className="icon-button cart-icon" to="/cart" aria-label="Shopping cart">
             <ShoppingBag />
-            {count > 0 && <span className="cart-badge">{count}</span>}
+            {count > 0 && <span key={count} className="cart-badge">{count}</span>}
           </NavLink>
         </div>
       </div>

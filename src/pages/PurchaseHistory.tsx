@@ -1,3 +1,4 @@
+import Skeleton from '../components/Skeleton'
 import { useAuth } from '../hooks/useAuth'
 import { allRows } from '../utils/paginate'
 import { useEffect, useState } from 'react'
@@ -295,7 +296,7 @@ export default function PurchaseHistory() {
   }, [user, authLoading, authError, retryCount])
 
   if (authLoading) {
-    return <main className="page"><p role="status">Restoring your account...</p></main>
+    return <main><Skeleton /></main>
   }
 
   if (authError) {
@@ -317,7 +318,7 @@ export default function PurchaseHistory() {
     </header>
 
     {isLoading && (
-      <p role="status">Loading your purchase history...</p>
+      <Skeleton />
     )}
 
     {loadError && (

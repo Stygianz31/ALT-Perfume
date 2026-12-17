@@ -1,3 +1,4 @@
+import Skeleton from '../components/Skeleton'
 import { useAuth } from '../hooks/useAuth'
 import { useProducts } from '../hooks/useProducts'
 import { useState } from 'react'
@@ -18,7 +19,7 @@ export default function Account() {
     retrySession,
     retryProfile,
   } = useAuth()
-  if (authLoading) return <main className="page"><p role="status">Restoring your account...</p></main>
+  if (authLoading) return <main><Skeleton /></main>
   if (authError) return <AuthRecoveryScreen message={authError} onRetry={retrySession} />
   if (profileError) {
     return <main className="page account-page">

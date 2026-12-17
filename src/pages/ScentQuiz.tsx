@@ -1,3 +1,4 @@
+import Skeleton from '../components/Skeleton'
 import { useAuth } from '../hooks/useAuth'
 import { useCart } from '../hooks/useCart'
 import { useProducts } from '../hooks/useProducts'
@@ -76,7 +77,7 @@ const recommendationKeywords: Record<string, string[]> = {
 
 export default function ScentQuiz() {
   const { user, authLoading } = useAuth()
-  if (authLoading) return <main className="page">Restoring your session...</main>
+  if (authLoading) return <main><Skeleton /></main>
 
   const storageKey = `alt-quiz-${user?.email.toLowerCase() || 'guest'}`
   return <ScentQuizContent key={storageKey} storageKey={storageKey} />
@@ -95,6 +96,7 @@ function ScentQuizContent({ storageKey }: { storageKey: string }) {
   })
 
   const { answers, step } = progress
+  const [direction,setDirection]=useState(1)
   const [finished, setFinished] = useState(false)
   const { add } = useCart()
 
@@ -139,6 +141,7 @@ function ScentQuizContent({ storageKey }: { storageKey: string }) {
   }
 
   const next = () => {
+    setDirection(1)
     if (!canContinue) return
 
     if (step === 4) {
@@ -155,13 +158,14 @@ function ScentQuizContent({ storageKey }: { storageKey: string }) {
   }
 
   const back = () => {
+    setDirection(-1)
     const previous = { ...progress, step: Math.max(0, step - 1) }
     setProgress(previous)
     writeStored(storageKey, previous)
   }
 
   if (loading) {
-    return <main className="page">Loading fragrances...</main>
+    return <main><Skeleton /></main>
   }
 
   if (error) {
@@ -186,7 +190,7 @@ function ScentQuizContent({ storageKey }: { storageKey: string }) {
               <div>
                 <span
                   style={{
-                    width: `${(progressNumber / quizQuestions.length) * 100}%`,
+                    transform: "scaleX("+progressNumber / quizQuestions.length+")",
                   }}
                 />
               </div>
@@ -196,7 +200,7 @@ function ScentQuizContent({ storageKey }: { storageKey: string }) {
             <h1>Scent Preference Quiz</h1>
             <p className="quiz-subtitle">Tell us about your style!</p>
 
-            <div className="quiz-question-list">
+            <div key={step} data-direction={direction} className="quiz-question-list">
               {visibleQuestionIndices.map((questionIndex) => {
                 const question = quizQuestions[questionIndex]
 
@@ -215,7 +219,7 @@ function ScentQuizContent({ storageKey }: { storageKey: string }) {
                               ? 'quiz-option selected'
                               : 'quiz-option'
                           }
-                          onClick={() => select(questionIndex, option)}
+                          aria-pressed={answers[questionIndex]===option} onClick={() => select(questionIndex, option)}
                         >
                           <span className="option-icon">
                             {quizOptionIcons[option] || <Sparkles />}

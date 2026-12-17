@@ -1,3 +1,4 @@
+import Skeleton from '../components/Skeleton'
 import { store } from '../store'
 import { useAuth } from '../hooks/useAuth'
 import { useCart } from '../hooks/useCart'
@@ -110,7 +111,7 @@ function OrderConfirmation({ order }: { order: DemoOrder }) {
 
 export default function CartPage() {
   const { user, authLoading, authError, retrySession } = useAuth()
-  if (authLoading) return <main className="page"><p role="status">Restoring your account...</p></main>
+  if (authLoading) return <main><Skeleton /></main>
   return <CartPageContent
     key={user?.id ?? 'guest'}
     user={user}
@@ -344,7 +345,7 @@ function CartPageContent({
                 <Minus />
               </button>
 
-              <span>{item.quantity}</span>
+              <span className="quantity" key={item.quantity} aria-live="polite">{item.quantity}</span>
 
               <button
                 type="button"
