@@ -17,6 +17,22 @@ export default function Navbar() {
   const accountMenuRef = useRef<HTMLDivElement>(null)
   const accountTriggerRef = useRef<HTMLButtonElement>(null)
 
+  const drawer = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const dialog = drawer.current
+    if (!dialog || !open) return
+    dialog.showModal()
+    const desktop = window.matchMedia('(min-width: 901px)')
+    const close = () => { if(desktop.matches) setOpen(false) }
+    desktop.addEventListener('change',close)
+    return () => { desktop.removeEventListener('change',close); dialog.close() }
+  },[open])
+  useEffect(() => {
+    const update=()=>document.documentElement.classList.toggle('scrolled',scrollY>20)
+    update()
+    window.addEventListener('scroll',update,{passive:true})
+    return ()=>window.removeEventListener('scroll',update)
+  },[])
   const links = [['/', 'Home'], ['/shop', 'Shop'], ['/quiz', 'Scent Quiz'], ['/about', 'About']]
 
   useEffect(() => {
@@ -63,12 +79,18 @@ export default function Navbar() {
             setOpen(!open)
             closeAccountMenu()
           }}
-          aria-label="Toggle menu"
+          aria-label="Toggle menu" aria-expanded={open} aria-controls="menu"
         >
           {open ? <X /> : <Menu />}
         </button>
 
-        <nav className={open ? 'nav-links open' : 'nav-links'}>
+        <dialog ref={drawer} id="menu" className="drawer" aria-label="Main menu" onCancel={()=>setOpen(false)}
+          onClick={event=>{if(event.target===drawer.current)setOpen(false)}}>
+          <div><button aria-label="Close menu" onClick={()=>setOpen(false)}><X/></button>
+          <nav>{links.map(([to,label])=><NavLink key={to} to={to} onClick={()=>setOpen(false)}>{label}</NavLink>)}</nav>
+          <NavLink to="/history" onClick={()=>setOpen(false)}>Purchase history</NavLink></div>
+        </dialog>
+        <nav className="nav-links">
           {links.map(([to, label]) => (
             <NavLink
               key={to}

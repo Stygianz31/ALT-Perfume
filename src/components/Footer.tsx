@@ -1,3 +1,5 @@
+import { Mail, Camera, Globe } from 'lucide-react'
+import { store } from '../store'
 import { NavLink, useLocation } from 'react-router-dom'
 import Logo from '../components/Logo'
 
@@ -13,6 +15,12 @@ export default function Footer() {
       <NavLink to="/account">Account Center</NavLink>
       <NavLink to="/about">About</NavLink>
     </nav>
+    <div className="contact">
+      <NavLink to="/#help">Delivery &amp; payment</NavLink>
+      {store.email && <a href={'mailto:'+store.email}><Mail/>{store.email}</a>}
+      {store.instagram && <a href={store.instagram} aria-label="Instagram"><Camera/></a>}
+      {store.facebook && <a href={store.facebook} aria-label="Facebook"><Globe/></a>}
+    </div>
     <span className="site-footer__copyright">© 2026 [alt]</span>
   </footer>
 }

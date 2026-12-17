@@ -1,7 +1,7 @@
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { BackButton, InternalNavigationProvider } from '../components/BackButton'
 import Skeleton from '../components/Skeleton'
-import {lazy,Suspense} from 'react'
+import {lazy,Suspense,useEffect} from 'react'
 import Navbar from '../components/Navbar'
 import Home from '../pages/Home'
 const LoginPage = lazy(() => import('../pages/Login'))
@@ -19,6 +19,10 @@ const AdminDashboard = lazy(() => import('../admin/AdminDashboard'))
 
 export default function AppRoutes() {
   const location = useLocation()
+  useEffect(()=>{
+    const titles:Record<string,string>={shop:'Shop',account:'My account',admin:'Dashboard',login:'Sign in',product:'Fragrance',history:'Purchase history',quiz:'Scent quiz',cart:'Shopping cart',about:'About','forgot-password':'Account recovery','reset-password':'Reset password'}
+    document.title = (titles[location.pathname.split('/')[1]] ?? 'Find your signature scent') + ' | ALT Perfume'
+  },[location.pathname])
 
   if (location.pathname === '/admin' || location.pathname === '/admin/') {
     return (

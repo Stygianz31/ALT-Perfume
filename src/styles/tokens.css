@@ -1,3 +1,5 @@
+@font-face{font-family:"DM Sans";font-display:swap;font-weight:100 1000;src:url("@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2") format("woff2")}
+@font-face{font-family:"Playfair Display";font-display:swap;font-weight:400 900;src:url("@fontsource-variable/playfair-display/files/playfair-display-latin-wght-normal.woff2") format("woff2")}
 :root {
   --pink-bg: #FBF6F5;
   --pink-secondary: #F2E3E2;
@@ -6,7 +8,11 @@
   --nav-bg: #FCF8F7;
   --border: #DFCFCD;
   --ink: #171514;
-  --muted: #766B68;
+  --muted:#675b59;
+  --rose:#7d4149;
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-6:24px; --space-8:32px;
+  --radius:12px; --round:999px; --shadow:0 12px 36px #51273414;
+  --z-sticky:50; --z-toast:200; --gutter:clamp(18px,6vw,104px);
   --white: #FFFFFF;
   font-family: "DM Sans", Arial, sans-serif;
   color: var(--ink);

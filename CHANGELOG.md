@@ -9,3 +9,8 @@
 ## Phase 2
 - Split routes, shared components, admin sections, hooks, styles and order helpers.
 - Added lazy routes, a global error boundary, skeleton loading and cart feedback.
+
+## Phase 3
+- Refined the blush storefront with locally hosted fonts, scent families, FAQ, filters, product zoom and related scents.
+- Added an accessible mobile drawer, explicit order review and responsive admin controls.
+- Unverified store links, rankings, pickup details and note pyramids remain optional in src/store.ts.

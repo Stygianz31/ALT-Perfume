@@ -1,8 +1,9 @@
+import { store } from '../store'
 import { useAuth } from '../hooks/useAuth'
 import { useCart } from '../hooks/useCart'
 import { useProducts } from '../hooks/useProducts'
 import { useRef, useState } from 'react'
-import { NavLink, useNavigate } from 'react-router-dom'
+import { NavLink, useNavigate, useSearchParams } from 'react-router-dom'
 import { Check, Minus, Plus, ShoppingBag, X } from 'lucide-react'
 import { type User } from '../context/AuthContext'
 import { type DemoOrder } from '../data/demoOrders'
@@ -87,7 +88,7 @@ function OrderConfirmation({ order }: { order: DemoOrder }) {
           <div><dt>Method</dt><dd>{getDeliveryMethodLabel(order.deliveryMethod)}</dd></div>
           {order.deliveryMethod === 'home-delivery' && address
             ? <div className="confirmation-address"><dt>Address</dt><dd>{[address.fullName, address.contactNumber, address.region, address.province, address.city, address.barangay, address.street, address.landmark, address.instructions].filter(Boolean).join(', ')}</dd></div>
-            : <div><dt>Pickup location</dt><dd>No pickup location is configured.</dd></div>}
+            : <div><dt>Pickup location</dt><dd>{store.pickup ?? 'Confirm the pickup point with the store before travelling.'}</dd></div>}
         </dl>
       </section>
       <section className="checkout-confirmation-card checkout-confirmation-total">
@@ -133,7 +134,9 @@ function CartPageContent({
   const blocked = loading || Boolean(catalogError) || items.some(item => item.quantity > (item.stock_quantity ?? 0))
   const pendingKey = 'alt-unconfirmed-' + user?.id
   const [uncertain, setUncertain] = useState(() => readStored(pendingKey, false, (v): v is boolean => typeof v === 'boolean'))
-  const [checkoutOpen, setCheckoutOpen] = useState(false)
+  const [params,setParams]=useSearchParams()
+  const checkoutOpen=Boolean(user && items.length && params.has('step'))
+  const [review,setReview]=useState('')
   const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>('store-pickup')
   const paymentMethod: PaymentMethod = 'cash-on-delivery'
   const [deliveryAddress, setDeliveryAddress] = useState<DeliveryAddress>(() => ({ ...emptyDeliveryAddress, fullName: user?.name ?? '' }))
@@ -148,6 +151,8 @@ function CartPageContent({
   const checkoutValidationErrors = deliveryMethod === 'home-delivery'
     ? validateDeliveryAddress(deliveryAddress)
     : customerErrors
+  const snapshot=JSON.stringify([items.map(({id,price,quantity})=>[id,price,quantity]),deliveryAddress,deliveryMethod])
+  const confirming=checkoutOpen && params.get('step')==='confirm' && review===snapshot
   const canPlaceOrder = !blocked && !uncertain && Boolean(user) && !authError &&
     items.length > 0 && !isSubmitting
 
@@ -161,7 +166,7 @@ function CartPageContent({
       navigate('/login', { state: { from: '/cart' } })
       return
     }
-    setCheckoutOpen(true)
+    setParams({ step:'details' })
   }
 
   const updateDeliveryAddress = (field: keyof DeliveryAddress, value: string) => {
@@ -199,6 +204,12 @@ function CartPageContent({
       return
     }
 
+    if (!confirming) {
+      setReview(snapshot)
+      setCheckoutError('')
+      setParams({step:'confirm'})
+      return
+    }
     submissionInProgressRef.current = true
     setIsSubmitting(true)
     setCheckoutError('')
@@ -290,6 +301,7 @@ function CartPageContent({
       }
 
       writeStored(pendingKey, false)
+      setParams({}, {replace:true})
       setCompletedOrder(order)
       void refresh()
       clear()
@@ -306,6 +318,7 @@ function CartPageContent({
     if (completedOrder) return <OrderConfirmation order={completedOrder} />
 
   return <main className="page cart-page">
+    <ol className="steps">{['Cart','Details','Confirm'].map((step,i)=><li key={step} aria-current={i===(confirming?2:checkoutOpen?1:0)?'step':undefined}>{i+1} · {step}</li>)}</ol>
     {!checkoutOpen && <BackButton />}
     <header className="page-heading"><p className="eyebrow">YOUR SELECTION</p><h1>Shopping Cart</h1></header>
     {authError && <p className="checkout-error" role="alert">
@@ -360,13 +373,17 @@ function CartPageContent({
       </div>
       {checkoutOpen && <form className="checkout-layout" onSubmit={placeOrder} noValidate>
         <div className="checkout-details">
-          <BackButton className="checkout-back" label="Back to Cart" disabled={isSubmitting} onBack={() => { setCheckoutOpen(false); setCheckoutError('') }} />
+          <BackButton className="checkout-back" label={confirming?"Edit details":"Back to Cart"} disabled={isSubmitting} onBack={() => { setParams(confirming?{step:'details'}:{}); setCheckoutError('') }} />
+          {confirming ? <section className="checkout-section"><h2>Review your details</h2>
+              <p>{deliveryAddress.fullName} · {deliveryAddress.contactNumber}</p>
+              <p>{deliveryMethod==='home-delivery'?deliveryAddressFields.map(field=>deliveryAddress[field.key]).filter(Boolean).join(', '):'Store pickup'}</p>
+              <p>Pay in cash {deliveryMethod==='home-delivery'?'on delivery':'at pickup'}.</p></section> : <>
           <fieldset className="checkout-section" disabled={isSubmitting}>
             <legend>Delivery method</legend>
             <div className="checkout-choice-list">
               <label className="checkout-choice">
                 <input type="radio" name="deliveryMethod" value="store-pickup" checked={deliveryMethod === 'store-pickup'} onChange={() => { setDeliveryMethod('store-pickup'); setAddressErrors({}); setCheckoutError('') }} />
-                <span><span className="checkout-choice-title">Store Pickup <span className="checkout-badge checkout-badge--free">FREE</span></span><span className="checkout-choice-description">No delivery address is required. No pickup location is configured yet.</span></span>
+                <span><span className="checkout-choice-title">Store Pickup <span className="checkout-badge checkout-badge--free">FREE</span></span><span className="checkout-choice-description">No delivery address is required. {store.pickup ?? 'Confirm the pickup point with the store before travelling.'}</span></span>
               </label>
               <label className="checkout-choice">
                 <input type="radio" name="deliveryMethod" value="home-delivery" checked={deliveryMethod === 'home-delivery'} onChange={() => { setDeliveryMethod('home-delivery'); setCheckoutError('') }} />
@@ -463,7 +480,7 @@ function CartPageContent({
               </label>
             </div>
           </fieldset>
-          <p className="checkout-privacy">Your order details will be available in Purchase History after checkout.</p>
+          </>}<p className="checkout-privacy">Your order details will be available in Purchase History after checkout.</p>
           {checkoutError && <p className="checkout-error" role="alert">{checkoutError}</p>}
           {!user && !checkoutError && <p className="checkout-hint" role="status">Please log in to place your order.</p>}
           {user && items.length > 0 && Object.keys(checkoutValidationErrors).length > 0 && !checkoutError && <p className="checkout-hint" role="status">Complete the required customer and delivery information to place your order.</p>}
@@ -476,7 +493,7 @@ function CartPageContent({
           <div><span>Payment method</span><strong>{getPaymentMethodLabel(paymentMethod)}</strong></div>
           <div className="summary-total"><span>Final total</span><strong>{formatPeso(total)}</strong></div>
           <button className="primary-button full" type="submit" disabled={!canPlaceOrder} aria-busy={isSubmitting}>
-            {isSubmitting ? 'Placing Order...' : 'Place Order'}
+            {isSubmitting ? 'Placing Order...' : confirming ? 'Place Order' : 'Review order'}
           </button>
         </aside>
       </form>}

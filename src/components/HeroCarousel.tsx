@@ -14,8 +14,8 @@ const heroSlides: Array<{
   image?: string
 }> = [
   {
-    title: 'Affordable Fragrances. Confidence Every Day.',
-    description: 'Explore. Test. Find your scent.',
+    title: 'Find your signature scent.',
+    description: 'Everyday fragrances, from soft florals to warm woods.',
     tone: 'amber',
     theme: 'luxury',
     placeholder: 'Luxury collection campaign photo',
@@ -68,11 +68,11 @@ export default function HeroCarousel() {
       aria-label={`${index + 1} of ${heroSlides.length}`}
     >
       <div className="hero-carousel__copy">
-        <p className="eyebrow">THE [alt] COLLECTION</p>
+        <p className="eyebrow">ALT PERFUME</p>
         <h2>{slide.title}</h2>
         <p>{slide.description}</p>
-        <NavLink className="primary-button" to="/shop">Shop Now <ArrowRight /></NavLink>
-        <span className="hero-carousel__notice">Campaign · {String(index + 1).padStart(2, '0')} / 04</span>
+        <NavLink className="primary-button" to="/shop">Shop fragrances <ArrowRight /></NavLink>
+        
       </div>
       <div className={`hero-carousel__art${slide.image ? ' hero-carousel__art--photo' : ''}`} aria-hidden="true">
         {slide.image
