@@ -9,4 +9,4 @@ export const ORDER_STATUSES = [
 ]
 export const SINGLE_DELIVERY_FEE = 10
 export const LOW_STOCK = 5
-export const CAROUSEL_INTERVAL = 5500
+export const CAROUSEL_INTERVAL = 7500

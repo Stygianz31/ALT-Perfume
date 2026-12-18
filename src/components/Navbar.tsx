@@ -3,7 +3,7 @@ import { useCart } from '../hooks/useCart'
 import { useAdminAccess } from '../hooks/useAdminAccess'
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { Menu, Search, ShoppingBag, UserRound, X } from 'lucide-react'
+import { ArrowUpRight, Menu, Search, ShoppingBag, UserRound, X } from 'lucide-react'
 import Logo from '../components/Logo'
 
 export default function Navbar() {
@@ -111,13 +111,16 @@ export default function Navbar() {
           }}
         >
           <div>
-            <button aria-label="Close menu" onClick={() => setOpen(false)}>
-              <X />
-            </button>
+            <div className="drawer-top">
+              <Logo tagline={false} />
+              <button aria-label="Close menu" onClick={() => setOpen(false)}>
+                <X />
+              </button>
+            </div>
             <nav>
               {links.map(([to, label]) => (
                 <NavLink key={to} to={to} onClick={() => setOpen(false)}>
-                  {label}
+                  {label} <ArrowUpRight aria-hidden="true" />
                 </NavLink>
               ))}
             </nav>
@@ -142,7 +145,15 @@ export default function Navbar() {
         </nav>
 
         <div className="nav-actions">
-          <NavLink className="icon-button" to="/shop" aria-label="Search">
+          <NavLink
+            className="icon-button"
+            to={{
+              pathname: '/shop',
+              search: location.pathname === '/shop' ? location.search : '',
+              hash: '#search',
+            }}
+            aria-label="Search"
+          >
             <Search />
           </NavLink>
 
@@ -212,12 +223,12 @@ export default function Navbar() {
                     My Account
                   </NavLink>
 
-                  <NavLink to="/history" state={{ from: location.pathname }} onClick={closeAccountMenu}>
+                  <NavLink
+                    to="/history"
+                    state={{ from: location.pathname }}
+                    onClick={closeAccountMenu}
+                  >
                     Purchase History
-                  </NavLink>
-
-                  <NavLink to="/account" onClick={closeAccountMenu}>
-                    Account Settings
                   </NavLink>
 
                   {isAdmin && (
@@ -246,6 +257,7 @@ export default function Navbar() {
 
           <NavLink className="icon-button cart-icon" to="/cart" aria-label="Shopping cart">
             <ShoppingBag />
+            <span className="bag-label">Bag</span>
             {count > 0 && (
               <span key={count} className="cart-badge">
                 {count}

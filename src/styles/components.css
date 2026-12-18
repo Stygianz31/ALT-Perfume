@@ -313,14 +313,34 @@
   background: var(--ink);
   color: white;
   padding: 6px 8px 6px 22px;
-  border-radius: 14px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   max-width: 94%;
   width: max-content;
   font-size: 14px;
   box-shadow: 0 8px 32px #32121a33;
 }
+.store-toast > svg {
+  flex: none;
+  color: var(--dusty);
+}
+.store-toast span {
+  overflow-wrap: anywhere;
+}
+.store-toast a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .store-toast button {
-  margin-left: 12px;
+  display: grid;
+  place-items: center;
+  flex: none;
   width: 44px;
   height: 44px;
   font-size: 22px;

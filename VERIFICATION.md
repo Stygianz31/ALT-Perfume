@@ -37,6 +37,14 @@ On a temporary PostgreSQL 17 database with simulated Supabase identities, the se
 
 An administrator saved stock and then edited the product using the timestamp returned by the stock update. The database rejected a stale edit and blocked a customer stock update. Two buyers competing for the last bottle produced one order at the catalog price. The other buyer could see neither the order nor its items. The administrator received a notification, and cancelling twice restored stock only once.
 
+## Storefront and security follow-up
+
+All 12 tests, lint and local production builds passed. Tests cover sign-in return paths, image links, browser key validation and network policy. After updating Vite to 7.3.8, npm audit reported zero known vulnerabilities.
+
+Checked the storefront at 360, 768, 1024 and 1440 px. With a simulated backend, search preserved the selected scent family, filtering found a single matching product, and photo zoom and cart feedback worked. Opening the admin page as a guest led to login. Signing in with a simulated admin session opened the dashboard, and signing out returned to login.
+
+The local catalog preview showed 21 products with all order buttons disabled. Opening the account, cart and admin routes displayed the preview notice. Production builds excluded the catalog preview. The earlier Lighthouse scores refer to the original Phase 5 build.
+
 ## Outstanding verification
 
 See the [Supabase guide](supabase/README.md) for hosted checks and src/store.ts for merchant-supplied content. Local tests cannot confirm hosted email delivery, API access, Realtime delivery or the settings of the new project. The inventory fix preserves the existing schema, RPC signatures and payment rules.

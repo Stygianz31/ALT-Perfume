@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "catalog": "vite --mode catalog --host 127.0.0.1 --port 5174 --strictPort",
     "test": "node --experimental-strip-types --test \"tests/*.test.mjs\"",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
@@ -30,6 +31,6 @@
     "oxlint": "^1.94.0",
     "tailwindcss": "^4.3.5",
     "typescript": "~7.0.2",
-    "vite": "^7.2.4"
+    "vite": "^7.3.8"
   }
 }

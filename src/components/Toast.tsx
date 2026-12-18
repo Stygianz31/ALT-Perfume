@@ -1,3 +1,5 @@
+import { CircleCheck, CircleAlert, X } from 'lucide-react'
+import { NavLink } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 export default function Toast() {
   const [toast, setToast] = useState<{ message: string; error: boolean }>()
@@ -17,9 +19,15 @@ export default function Toast() {
   return (
     toast && (
       <div className="store-toast" role={toast.error ? 'alert' : 'status'}>
-        {toast.message}
+        {toast.error ? <CircleAlert aria-hidden="true" /> : <CircleCheck aria-hidden="true" />}
+        <span>{toast.message}</span>
+        {!toast.error && (
+          <NavLink to="/cart" onClick={() => setToast(undefined)}>
+            View cart
+          </NavLink>
+        )}
         <button onClick={() => setToast(undefined)} aria-label="Dismiss">
-          ×
+          <X />
         </button>
       </div>
     )

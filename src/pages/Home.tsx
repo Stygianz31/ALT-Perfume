@@ -48,7 +48,7 @@ export default function Home() {
         <div className="section-heading">
           <div>
             <p className="eyebrow">THE COLLECTION</p>
-            <h2>Featured fragrances</h2>
+            <h2>Featured <em>fragrances</em></h2>
           </div>
           <NavLink to="/shop">
             Shop all <ArrowRight />
@@ -72,7 +72,8 @@ export default function Home() {
       </section>
       {families.length > 0 && (
         <section className="collection families">
-          <h2>Shop by scent family</h2>
+          <p className="eyebrow">EXPLORE THE NOTES</p>
+          <h2>Shop by <em>scent family</em></h2>
           <div>
             {families.map((family) => {
               const Icon = icons[family as keyof typeof icons] ?? Leaf
@@ -90,7 +91,7 @@ export default function Home() {
       <section className="discovery">
         <div>
           <p className="eyebrow">THE SCENT QUIZ</p>
-          <h2>What feels like you?</h2>
+          <h2>What feels like <em>you?</em></h2>
           <p>
             Six questions about your tastes, your routine and your budget. One fragrance to start with.
           </p>
@@ -117,7 +118,7 @@ export default function Home() {
         </section>
       )}
       <section className="collection faq" id="help">
-        <h2>Shopping with ALT</h2>
+        <h2>Shopping with <em>ALT</em></h2>
         <details>
           <summary>How much is delivery?</summary>
           <p>

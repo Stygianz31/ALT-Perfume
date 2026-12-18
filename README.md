@@ -10,6 +10,12 @@ Use Node 24 and run `npm ci`. Create a private `.env.local` in the project root 
 
 Start with `npm run dev`. Use `npm test`, `npm run lint` and `npm run build` for checks. A build without configuration displays a setup notice. Restart the server after changing the local environment.
 
+## Preview without a database
+
+Use `npm run catalog` and open [the local catalog](http://127.0.0.1:5174/). This development-only preview shows the 21 starter products at zero stock. It supports browsing, filters, product photos and the scent quiz. It does not initialize Supabase or enable sign-in, checkout or admin access. Use `npm run dev` for the connected store.
+
+Use a modern Supabase publishable key and an HTTPS project origin. Vite rejects other key formats and non-local HTTP URLs. The production build restricts network connections to the site and the configured API and Realtime origins. The preview and hosting configuration also prevent framing and set browser privacy headers.
+
 ## Store configuration
 
 - In `src/store.ts`, add verified contact and social links, pickup point, bestselling product IDs and top, heart and base notes when available. Missing optional content stays hidden. The main collection features active items with available stock first.

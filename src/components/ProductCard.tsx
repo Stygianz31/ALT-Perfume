@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react'
 import { LOW_STOCK } from '../constants'
 import { useCart } from '../hooks/useCart'
 import { NavLink } from 'react-router-dom'
@@ -24,6 +25,7 @@ export default function ProductCard({ product }: { product: Product }) {
       <div className="product-info">
         <NavLink to={`/product/${product.id}`}>
           <h3>{product.name}</h3>
+          <strong>{formatPeso(product.price)}</strong>
         </NavLink>
 
         {product.notes.length ? (
@@ -36,7 +38,9 @@ export default function ProductCard({ product }: { product: Product }) {
           <p>{product.description}</p>
         )}
 
-        <div className={`stock-label ${outOfStock ? 'out' : stock <= LOW_STOCK ? 'low' : 'available'}`}>
+        <div
+          className={`stock-label ${outOfStock ? 'out' : stock <= LOW_STOCK ? 'low' : 'available'}`}
+        >
           {outOfStock
             ? 'Out of Stock'
             : stock <= LOW_STOCK
@@ -45,14 +49,19 @@ export default function ProductCard({ product }: { product: Product }) {
         </div>
 
         <div className="product-bottom">
-          <strong>{formatPeso(product.price)}</strong>
           <button
             className="add-cart-button"
             type="button"
             disabled={outOfStock}
             onClick={() => add(product)}
           >
-            {outOfStock ? 'Unavailable' : 'Add to Cart'}
+            {outOfStock ? (
+              'Unavailable'
+            ) : (
+              <>
+                <Plus aria-hidden="true" /> Add to Cart
+              </>
+            )}
           </button>
         </div>
       </div>

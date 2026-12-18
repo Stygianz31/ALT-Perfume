@@ -101,14 +101,32 @@ function OrderProgress({ order }: { order: DemoOrder }) {
 export default function PurchaseHistory() {
   const { user, authLoading, authError, retrySession } = useAuth()
 
+  if (authLoading) {
+    return (
+      <main>
+        <Skeleton />
+      </main>
+    )
+  }
+
+  if (authError) {
+    return <AuthRecoveryScreen message={authError} onRetry={retrySession} />
+  }
+
+  if (!user) {
+    return <Navigate to="/login" replace state={{ from: '/history' }} />
+  }
+
+  return <CustomerOrders key={user.id} userId={user.id} />
+}
+
+function CustomerOrders({ userId }: { userId: string }) {
   const [orders, setOrders] = useState<DemoOrder[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [retryCount, setRetryCount] = useState(0)
 
   useEffect(() => {
-    if (authLoading || authError || !user) return
-
     let cancelled = false
     let sequence = 0
 
@@ -119,7 +137,7 @@ export default function PurchaseHistory() {
         setLoadError('')
       }
 
-      const legacyOrders = readDemoOrders().filter((order) => order.userId === user.id)
+      const legacyOrders = readDemoOrders().filter((order) => order.userId === userId)
 
       if (showLoading) setOrders(legacyOrders)
 
@@ -163,7 +181,7 @@ export default function PurchaseHistory() {
             )
           `,
             )
-            .eq('user_id', user.id)
+            .eq('user_id', userId)
             .order('created_at', { ascending: false })
             .order('id')
             .range(from, to),
@@ -263,14 +281,14 @@ export default function PurchaseHistory() {
     }
 
     const orderChannel = supabase
-      .channel(`purchase-history-${user.id}`)
+      .channel(`purchase-history-${userId}`)
       .on(
         'postgres_changes',
         {
           event: '*',
           schema: 'public',
           table: 'orders',
-          filter: `user_id=eq.${user.id}`,
+          filter: `user_id=eq.${userId}`,
         },
         () => {
           if (!cancelled) {
@@ -294,23 +312,7 @@ export default function PurchaseHistory() {
       document.removeEventListener('visibilitychange', reload)
       void supabase.removeChannel(orderChannel)
     }
-  }, [user, authLoading, authError, retryCount])
-
-  if (authLoading) {
-    return (
-      <main>
-        <Skeleton />
-      </main>
-    )
-  }
-
-  if (authError) {
-    return <AuthRecoveryScreen message={authError} onRetry={retrySession} />
-  }
-
-  if (!user) {
-    return <Navigate to="/login" replace state={{ from: '/history' }} />
-  }
+  }, [userId, retryCount])
 
   return (
     <main className="page">

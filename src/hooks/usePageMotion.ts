@@ -20,7 +20,7 @@ export function usePageMotion() {
       y = window.scrollY
     }
     const target = navigation === 'POP' ? positions.get(key) : undefined
-    const reset = pathname !== '/shop' || !search || navigation !== 'REPLACE'
+    const reset = pathname !== '/shop' || navigation !== 'REPLACE'
     let frame = 0
     let attempts = 0
     function restore() {
@@ -60,7 +60,12 @@ export function usePageMotion() {
               { opacity: 0, transform: 'translateY(12px)' },
               { opacity: 1, transform: 'none' },
             ],
-            { duration: 380, delay: Math.min(4, index++) * 70, easing: 'ease-out', fill: 'backwards' },
+            {
+              duration: 450,
+              delay: Math.min(4, index++) * 70,
+              easing: 'cubic-bezier(.22,.75,.22,1)',
+              fill: 'backwards',
+            },
           )
       }
     })
@@ -70,7 +75,7 @@ export function usePageMotion() {
         .forEach((el) => {
           if (seen.has(el)) return
           seen.add(el)
-          if (el.getBoundingClientRect().top >= innerHeight) observer.observe(el)
+          if (el.getBoundingClientRect().top >= innerHeight - 16) observer.observe(el)
         })
     scan()
     const changes = new MutationObserver((records) => {

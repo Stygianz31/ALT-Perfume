@@ -1,3 +1,4 @@
+import { signInDestination } from '../utils/safeLinks'
 import Skeleton from '../components/Skeleton'
 import { useAuth } from '../hooks/useAuth'
 import { useState } from 'react'
@@ -62,13 +63,7 @@ export default function LoginPage() {
       setError('Password must be at least 6 characters.')
       return
     }
-    const requestedReturnPath = location.state?.from
-    const returnPath =
-      typeof requestedReturnPath === 'string' &&
-      requestedReturnPath.startsWith('/') &&
-      !requestedReturnPath.startsWith('//')
-        ? requestedReturnPath
-        : null
+    const returnPath = signInDestination(location.state?.from)
     setAuthenticatedDestination(returnPath ?? (mode === 'register' ? '/quiz' : '/'))
     setIsSubmitting(true)
     try {
@@ -84,10 +79,12 @@ export default function LoginPage() {
         await login(form.email, form.password)
         setAuthenticatedDestination(returnPath ?? '/')
       }
-    } catch (authError) {
+    } catch {
       setAuthenticatedDestination(null)
       setError(
-        authError instanceof Error ? authError.message : 'Unable to authenticate. Please try again.',
+        mode === 'login'
+          ? 'Unable to sign in. Check your email, password and email confirmation.'
+          : 'Unable to create your account. Try a stronger password or try again later.',
       )
     } finally {
       setIsSubmitting(false)

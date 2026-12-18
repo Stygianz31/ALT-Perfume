@@ -1,3 +1,4 @@
+import { safeImageUrl } from '../utils/safeLinks'
 import { Minus, Package, Plus, Search } from 'lucide-react'
 import { formatPeso } from '../utils/checkout'
 import type { DashboardModel } from './AdminDashboard'
@@ -211,9 +212,9 @@ export default function Products({
             </label>
 
             <label className="admin-product-form-full">
-              Product Image URL
+              Product Image URL or local path
               <input
-                type="url"
+                type="text"
                 value={productForm.image}
                 onChange={(event) =>
                   setProductForm((previous) => ({
@@ -284,17 +285,19 @@ export default function Products({
             const isSaving = savingProductId !== null || savingProduct || deletingProductId !== null
             const hasChanges = stockValue !== String(product.stock_quantity ?? 0)
             const feedback = stockFeedback[product.id]
+            const image = safeImageUrl(product.image)
 
             return (
               <article className="admin-order-card admin-product-card" key={product.id}>
                 <div className="admin-product-management">
                   <div className="admin-product-info">
-                    {product.image ? (
+                    {image ? (
                       <img
                         loading="lazy"
                         width="80"
                         height="80"
-                        src={product.image}
+                        src={image}
+                        referrerPolicy="no-referrer"
                         onError={(e) => {
                           e.currentTarget.src = '/alt.svg'
                         }}

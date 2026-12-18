@@ -13,40 +13,22 @@ html {
   transform-origin: left;
   opacity: 0;
 }
-.rotation {
-  position: absolute;
-  bottom: 8px;
-  right: 16px;
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  z-index: 6;
-  border-radius: 50%;
-  background: #24191299;
-  color: white;
-}
-.rotation svg {
-  width: 16px;
-  height: 16px;
-}
-.hero-carousel__dots button {
-  position: relative;
-}
-.hero-carousel__dots button.is-active::after {
-  content: '';
-  position: absolute;
-  height: 3px;
-  width: 32px;
-  transform-origin: left;
-  background: var(--rose);
-}
 .quiz-progress div span {
   width: 100%;
   transform-origin: left;
 }
 .product-card .product-image {
   background: var(--pink-secondary);
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 15px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
 }
 @keyframes enter {
   from {
@@ -70,22 +52,6 @@ html {
   100% {
     opacity: 0;
     transform: scaleX(1);
-  }
-}
-@keyframes grow {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-@keyframes pan {
-  from {
-    transform: scale(1);
-  }
-  to {
-    transform: scale(1.045);
   }
 }
 @keyframes pulse {
@@ -118,10 +84,44 @@ html {
 @media (prefers-reduced-motion: no-preference) {
   .route > main:not(.home),
   .admin-notification-panel,
+  .account-dropdown:not([hidden]),
+  .filters:not([hidden]),
+  .faq details[open] p,
+  .admin-main > section,
+  .shop-grid > .product-card,
   .admin-order-details,
   .admin-product-form,
   .checkout-section {
-    animation: enter 0.35s ease-out;
+    animation: enter 0.36s var(--ease-out);
+  }
+  .faq summary::after {
+    transition: transform 0.2s ease-out;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 20px;
+    height: 1px;
+    background: var(--rose);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.28s var(--ease-out);
+  }
+  .nav-links a:is(.active, :hover, :focus-visible)::after {
+    transform: scaleX(1);
+  }
+  .store-toast {
+    animation: toast-in 0.3s var(--ease-out);
+  }
+  .primary-button svg,
+  .section-heading a svg,
+  .families a svg:last-child {
+    transition: transform 0.3s var(--ease-out);
+  }
+  .primary-button:hover svg,
+  .section-heading a:hover svg,
+  .families a:hover svg:last-child {
+    transform: translateX(4px);
   }
   .route-progress {
     animation: route-load 0.42s ease-out;
@@ -152,26 +152,6 @@ html {
   .quantity {
     animation: pulse 0.32s ease-out;
   }
-  .hero-carousel__slide {
-    transition: opacity 0.65s ease-out;
-    visibility: visible;
-    pointer-events: none;
-  }
-  .hero-carousel__slide.is-active {
-    pointer-events: auto;
-  }
-  .hero-carousel__slide.is-active img {
-    animation: pan 7s ease-out both;
-  }
-  .hero-carousel__dots button.is-active:after {
-    animation: grow 5.5s linear both;
-  }
-  .hero-carousel[data-paused='true'] img {
-    animation-play-state: paused;
-  }
-  .hero-carousel[data-paused='true'] .hero-carousel__dots button.is-active:after {
-    animation-play-state: paused;
-  }
   .primary-button,
   .admin-button,
   .add-cart-button,
@@ -182,7 +162,14 @@ html {
       transform 0.18s ease-out,
       opacity 0.18s;
   }
-  :is(.primary-button, .admin-button, .add-cart-button, .back-button, .icon-button, .families a):active {
+  :is(
+    .primary-button,
+    .admin-button,
+    .add-cart-button,
+    .back-button,
+    .icon-button,
+    .families a
+  ):active {
     transform: scale(0.97);
   }
   .drawer {

@@ -1,3 +1,4 @@
+import { safeImageUrl } from '../utils/safeLinks'
 import { AuthContext } from '../hooks/useAuth'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
@@ -71,6 +72,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      if (!active) return
       authEventVersion += 1
       applySession(nextSession)
       setSessionError(null)
@@ -189,7 +191,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       id: authUser.id,
       name: profile?.full_name ?? (typeof metadataName === 'string' ? metadataName : ''),
       email: authUser.email ?? '',
-      avatarUrl: typeof metadataAvatar === 'string' ? metadataAvatar : undefined,
+      avatarUrl: safeImageUrl(metadataAvatar),
     }
   }, [authUser, profile])
 

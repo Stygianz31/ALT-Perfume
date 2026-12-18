@@ -1,7 +1,8 @@
+import { useEffect, useRef, useState } from 'react'
 import { useProducts } from '../hooks/useProducts'
-import { useSearchParams } from 'react-router-dom'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import Skeleton from '../components/Skeleton'
-import { Search } from 'lucide-react'
+import { Search, SlidersHorizontal, X, ChevronDown } from 'lucide-react'
 import { BackButton } from '../components/BackButton'
 import ProductCard from '../components/ProductCard'
 
@@ -14,6 +15,13 @@ export default function Shop() {
   const min = params.get('min') || ''
   const max = params.get('max') || ''
   const available = params.get('stock') === '1'
+  const extraFilters = Number(Boolean(min)) + Number(Boolean(max)) + Number(available)
+  const [expanded, setExpanded] = useState(extraFilters > 0)
+  const searchInput = useRef<HTMLInputElement>(null)
+  const { hash, key: locationKey } = useLocation()
+  useEffect(() => {
+    if (hash === '#search' && !loading) searchInput.current?.focus({ preventScroll: true })
+  }, [hash, locationKey, loading])
   function update(key: string, value: string) {
     const next = new URLSearchParams(params)
     if (value) next.set(key, value)
@@ -21,6 +29,7 @@ export default function Shop() {
     setParams(next, { replace: true })
   }
   const categories = ['All', ...new Set(products.map((p) => p.category).filter(Boolean))]
+  const hasFilters = search || category !== 'All' || extraFilters || sort !== 'name'
   const filtered = products
     .filter(
       (product) =>
@@ -62,21 +71,36 @@ export default function Shop() {
       <BackButton />
       <header className="page-heading">
         <p className="eyebrow">THE COLLECTION</p>
-        <h1>Find Your Signature Scent</h1>
+        <h1>
+          Shop <em>fragrances</em>
+        </h1>
       </header>
 
-      <div className="shop-toolbar">
-        <label className="search-box">
+      <div className="catalog-bar">
+        <div className="search-box">
           <Search />
           <input
+            id="search"
+            ref={searchInput}
             aria-label="Search fragrances"
             value={search}
             onChange={(e) => update('q', e.target.value)}
-            placeholder="Search fragrances"
+            placeholder="Search scents"
           />
-        </label>
+          {search && (
+            <button
+              aria-label="Clear search"
+              onClick={() => {
+                update('q', '')
+                searchInput.current?.focus()
+              }}
+            >
+              <X />
+            </button>
+          )}
+        </div>
 
-        <div className="category-filters">
+        <div className="category-filters" role="group" aria-label="Scent family">
           {categories.map((item) => (
             <button
               key={item}
@@ -88,16 +112,33 @@ export default function Shop() {
             </button>
           ))}
         </div>
+        <button
+          className="refine"
+          aria-controls="price-filters"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+        >
+          <SlidersHorizontal /> Filters{extraFilters > 0 && ` (${extraFilters})`}
+        </button>
       </div>
-
-      <div className="filters">
+      <div className="filters" id="price-filters" hidden={!expanded}>
         <label>
           Min ₱
-          <input type="number" min="0" value={min} onChange={(e) => update('min', e.target.value)} />
+          <input
+            type="number"
+            min="0"
+            value={min}
+            onChange={(e) => update('min', e.target.value)}
+          />
         </label>
         <label>
           Max ₱
-          <input type="number" min="0" value={max} onChange={(e) => update('max', e.target.value)} />
+          <input
+            type="number"
+            min="0"
+            value={max}
+            onChange={(e) => update('max', e.target.value)}
+          />
         </label>
         <label>
           <input
@@ -107,21 +148,28 @@ export default function Shop() {
           />
           In stock
         </label>
-        <select
-          aria-label="Sort fragrances"
-          value={sort}
-          onChange={(e) => update('sort', e.target.value)}
-        >
-          <option value="name">Name A–Z</option>
-          <option value="low">Price low to high</option>
-          <option value="high">Price high to low</option>
-        </select>
-        <button className="ghost" onClick={() => setParams({})}>
-          Clear filters
-        </button>
-        <strong role="status">
+      </div>
+      <div className="catalog-summary">
+        <span role="status">
           {filtered.length} {filtered.length === 1 ? 'result' : 'results'}
-        </strong>
+        </span>
+        {hasFilters ? (
+          <button className="ghost" onClick={() => setParams({}, { replace: true })}>
+            Clear filters
+          </button>
+        ) : null}
+        <label>
+          <select
+            aria-label="Sort fragrances"
+            value={sort}
+            onChange={(e) => update('sort', e.target.value)}
+          >
+            <option value="name">Name A–Z</option>
+            <option value="low">Price low to high</option>
+            <option value="high">Price high to low</option>
+          </select>
+          <ChevronDown aria-hidden="true" />
+        </label>
       </div>
       {filtered.length ? (
         <div className="product-grid shop-grid">

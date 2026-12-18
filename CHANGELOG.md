@@ -1,5 +1,10 @@
 # ALT Perfume
 
+## Storefront and security
+- Added mobile campaign layouts, swipe and keyboard controls, a synchronized progress indicator, and improved page and menu transitions.
+- Refined product cards, photo zoom, catalog search and filters, and cart feedback. Added a development-only catalog preview.
+- Updated Vite to 7.3.8, limited sign-in return paths, verified browser configuration and image URLs, isolated purchase history by customer and added browser policies.
+
 ## Inventory and setup verification
 - Saving stock now keeps the product's new timestamp. An administrator can edit the same product immediately, while a competing edit still requires a refresh.
 - Added two regression tests for consecutive and conflicting saves.

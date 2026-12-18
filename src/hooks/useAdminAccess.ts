@@ -24,9 +24,18 @@ export function useAdminAccess(id?: string) {
       }
     }
     void verify()
+    const recheck = () => {
+      if (!document.hidden) void verify()
+    }
+    const interval = window.setInterval(recheck, 60000)
+    window.addEventListener('online', recheck)
+    document.addEventListener('visibilitychange', recheck)
     window.addEventListener('focus', verify)
     return () => {
       active = false
+      window.clearInterval(interval)
+      window.removeEventListener('online', recheck)
+      document.removeEventListener('visibilitychange', recheck)
       window.removeEventListener('focus', verify)
     }
   }, [id])

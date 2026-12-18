@@ -1,3 +1,4 @@
+import { safeImageUrl } from '../utils/safeLinks'
 import { useState } from 'react'
 import type { Product } from '../data/products'
 import Bottle from '../components/Bottle'
@@ -36,7 +37,7 @@ export default function ProductPhoto({
 }) {
   const [unavailableImage, setUnavailableImage] = useState<string | null>(null)
   const [loaded, setLoaded] = useState<string>()
-  const image = product.image
+  const image = safeImageUrl(product.image)
   if (!image || unavailableImage === image) return <Bottle tone={product.tone} large={detail} />
   const local = bundled.has(image)
   return (
@@ -52,6 +53,7 @@ export default function ProductPhoto({
       className={detail ? 'product-detail-photo' : 'product-photo'}
       data-loaded={loaded === image}
       onLoad={() => setLoaded(image)}
+      referrerPolicy="no-referrer"
       src={image}
       alt={`${product.name} perfume`}
       loading={detail ? 'eager' : 'lazy'}

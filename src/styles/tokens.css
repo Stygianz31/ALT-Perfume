@@ -11,7 +11,17 @@
   src: url('@fontsource-variable/playfair-display/files/playfair-display-latin-wght-normal.woff2')
     format('woff2');
 }
+@font-face {
+  font-family: 'Playfair Display';
+  font-display: swap;
+  font-weight: 400 900;
+  font-style: italic;
+  src: url('@fontsource-variable/playfair-display/files/playfair-display-latin-wght-italic.woff2')
+    format('woff2');
+}
 :root {
+  --ease-out: cubic-bezier(0.22, 0.75, 0.22, 1);
+  --serif: 'Playfair Display', Georgia, serif;
   --pink-bg: #fbf6f5;
   --pink-secondary: #f2e3e2;
   --dusty: #ead5d3;

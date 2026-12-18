@@ -1,3 +1,4 @@
+import { safeImageUrl } from '../utils/safeLinks'
 import '../styles/admin.css'
 import Skeleton from '../components/Skeleton'
 import { ORDER_STATUSES, LOW_STOCK } from '../constants'
@@ -621,10 +622,7 @@ function useDashboard({ user, logout }: AdminProps) {
       setProductFormError('Choose rose, amber, sage, lilac, sand or blush.')
       return
     }
-    if (
-      productForm.image.trim() &&
-      !/^(?:\/(?![/\\])|https:\/\/[^/\s]+)/i.test(productForm.image.trim())
-    ) {
+    if (productForm.image.trim() && !safeImageUrl(productForm.image.trim())) {
       setProductFormError('Use a local /images/ path or an HTTPS image URL.')
       return
     }
