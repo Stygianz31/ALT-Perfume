@@ -27,6 +27,16 @@ Mobile Lighthouse on the local home page with gzip compression, synthetic catalo
 
 Checked 360, 768, 1024 and 1440 px widths, including customer pages, checkout, admin orders, board, products and notifications. The original 360 px notifications clipping was resolved.
 
+## Supabase setup and inventory follow-up
+
+All eight automated tests, lint and the production build passed. Two new tests use the Supabase client with a simulated API to check consecutive saves and a conflicting edit.
+
+In a browser with a simulated backend, an administrator changed a product from zero to six units, saved stock and immediately renamed it without a refresh. After sign-out, the shop displayed the new name, six available units and an enabled Add to Cart button. The other zero-stock products remained sold out.
+
+On a temporary PostgreSQL 17 database with simulated Supabase identities, the setup imported 21 active products with zero stock. The catalog matched the source data and all 63 original and responsive image files were present. The verification query showed nine passing checks before administrator promotion and ten afterward. It also detected test grants on individual columns of the roles and products tables.
+
+An administrator saved stock and then edited the product using the timestamp returned by the stock update. The database rejected a stale edit and blocked a customer stock update. Two buyers competing for the last bottle produced one order at the catalog price. The other buyer could see neither the order nor its items. The administrator received a notification, and cancelling twice restored stock only once.
+
 ## Outstanding verification
 
-See README.md for database and authentication checks and src/store.ts for merchant-supplied content. Live authentication, RLS, RPC permissions, pricing, concurrent inventory, cancellation and cross-device delivery remain unverified. No schema, RPC signature, payment policy or deployment was changed.
+See the [Supabase guide](supabase/README.md) for hosted checks and src/store.ts for merchant-supplied content. Local tests cannot confirm hosted email delivery, API access, Realtime delivery or the settings of the new project. The inventory fix preserves the existing schema, RPC signatures and payment rules.

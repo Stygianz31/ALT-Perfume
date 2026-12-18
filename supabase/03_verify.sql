@@ -1,5 +1,5 @@
--- Read-only checks. Run in SQL Editor after 01 and 02. Every row should be true.
--- The last two rows check bootstrap progress. Stock remains zero until personally updated.
+-- Run this read-only query after 01. Check 10 waits for the first admin in 02.
+-- Keep checks and catalog counts together for editors that show only the last result.
 with tables as (
   select c.relname, c.relrowsecurity
   from pg_class c join pg_namespace n on n.oid = c.relnamespace
@@ -8,7 +8,7 @@ with tables as (
 ), rpcs as (
   select p.oid, p.prosecdef from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public' and p.proname in ('create_order','update_order_status','cancel_order')
-)
+), checks as (
 select '01  Six tables have RLS' as check_name, count(*) = 6 and bool_and(relrowsecurity) as passed from tables
 union all
 select '02  Every table has a policy', count(distinct tablename) = 6 from pg_policies
@@ -21,11 +21,13 @@ union all
 select '04  No direct writes to orders, items or roles by web clients', not exists (
   select 1 from (values ('anon'),('authenticated')) r(who)
   cross join (values ('public.orders'),('public.order_items'),('public.user_roles')) t(relation_name)
-  where has_table_privilege(r.who::name,t.relation_name,'INSERT,UPDATE,DELETE,TRUNCATE')
+  where has_table_privilege(r.who::name,t.relation_name,'DELETE,TRUNCATE')
+     or has_any_column_privilege(r.who::name,t.relation_name,'INSERT,UPDATE')
 )
 union all
 select '05  Guests can read active products via RLS', has_table_privilege('anon','public.products','SELECT')
-  and not has_table_privilege('anon','public.products','INSERT,UPDATE,DELETE,TRUNCATE')
+  and not has_table_privilege('anon','public.products','DELETE,TRUNCATE')
+  and not has_any_column_privilege('anon','public.products','INSERT,UPDATE')
 union all
 select '06  All expected triggers are enabled', count(*) = 4 from pg_trigger
   where not tgisinternal and tgenabled in ('O','A') and
@@ -49,8 +51,9 @@ select '10  At least one confirmed admin exists', exists (
   select 1 from public.user_roles r join auth.users u on u.id = r.user_id
   where r.role = 'admin' and u.email_confirmed_at is not null
 )
-order by check_name;
-
-select count(*) as products, count(*) filter (where is_active) as visible_products,
-  count(*) filter (where is_active and stock_quantity > 0) as available_products
-from public.products;
+), catalog as (
+  select count(*) as products, count(*) filter (where is_active) as visible_products,
+    count(*) filter (where is_active and stock_quantity > 0) as available_products
+  from public.products
+)
+select checks.*, catalog.* from checks cross join catalog order by check_name;

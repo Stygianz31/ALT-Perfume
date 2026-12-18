@@ -22,6 +22,7 @@ import Notifications from './Notifications'
 import Stats from './Stats'
 import Orders from './Orders'
 import Products from './Products'
+import { updateProduct } from './updateProduct'
 type AdminOrder = {
   id: string
   order_reference: string
@@ -535,26 +536,15 @@ function useDashboard({ user, logout }: AdminProps) {
     })
 
     try {
-      const update = supabase.from('products').update({ stock_quantity: quantity }).eq('id', product.id)
-      const { data, error } = await (
-        product.stock_quantity == null
-          ? update.is('stock_quantity', null)
-          : update.eq('stock_quantity', product.stock_quantity)
-      )
-        .select('id, stock_quantity')
-        .single()
-
-      if (error || !data) throw Error('Stock changed or access denied. Refresh before saving.')
+      const saved = await updateProduct(supabase, product, { stock_quantity: quantity })
 
       setProducts((previous) =>
-        previous.map((item) =>
-          item.id === product.id ? { ...item, stock_quantity: data.stock_quantity } : item,
-        ),
+        previous.map((item) => (item.id === saved.id ? { ...item, ...saved } : item)),
       )
 
       setStockDrafts((previous) => ({
         ...previous,
-        [product.id]: String(data.stock_quantity ?? 0),
+        [product.id]: String(saved.stock_quantity ?? 0),
       }))
 
       setStockFeedback((previous) => ({
@@ -674,13 +664,7 @@ function useDashboard({ user, logout }: AdminProps) {
     try {
       if (editingProductId) {
         if (!original) throw Error('Refresh and reopen this product.')
-        const update = supabase.from('products').update(productData).eq('id', editingProductId)
-        if (original.updated_at) update.eq('updated_at', original.updated_at)
-        if (original.stock_quantity == null) update.is('stock_quantity', null)
-        else update.eq('stock_quantity', original.stock_quantity)
-        const { error } = await update.select('id').single()
-
-        if (error) throw error
+        await updateProduct(supabase, original, productData)
       } else {
         const slug = name
           .toLowerCase()

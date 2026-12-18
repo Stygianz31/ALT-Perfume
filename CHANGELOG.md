@@ -1,5 +1,10 @@
 # ALT Perfume
 
+## Inventory and setup verification
+- Saving stock now keeps the product's new timestamp. An administrator can edit the same product immediately, while a competing edit still requires a refresh.
+- Added two regression tests for consecutive and conflicting saves.
+- The read-only Supabase checks now detect unexpected column grants and display the catalog counts alongside all ten results.
+
 ## New Supabase project
 - Added a transactional SQL bootstrap, starter catalog, admin promotion and read-only checks in `supabase/`.
 - Added a [setup walkthrough](supabase/README.md) and a blank environment template.

@@ -76,7 +76,7 @@ where user_id = 'REPLACE_WITH_TARGET_UID'::uuid;
 
 ## 6. Verify and add inventory
 
-Run [03_verify.sql](03_verify.sql) in a fresh SQL Editor query. It is read-only. It returns ten checks and a catalog count. Some SQL Editor versions show only the last result. Select and run the first statement through `order by check_name;` separately to see the checks. All ten should be true immediately after setup and promotion. The product-count check is a one-time baseline and may change after you edit the catalog.
+Run [03_verify.sql](03_verify.sql) in a fresh SQL Editor query. It is read-only and returns ten checks alongside the catalog counts. Before you promote your first administrator, only check 10 should be false. After promotion all ten should pass. The starting counts are 21 products, 21 visible and 0 available. They will change when you add stock or edit the catalog.
 
 In **Database → Publications**, confirm `supabase_realtime` contains `products`, `orders` and `admin_notifications`. If the tables are present but no updates arrive, verify Realtime is enabled and check the subscriber’s SELECT policy. [Realtime guide](https://supabase.com/docs/guides/realtime/postgres-changes)
 
